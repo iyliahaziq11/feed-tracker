@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<title>Feed Log</title>
+
+<!-- PWA / home screen -->
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#1E2330" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Feed Log" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="icon" href="icon-192.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#1E2330;
+    --surface:#262B3A;
+    --surface-raised:#2E3444;
+    --border:#363D4F;
+    --text:#EDEAE3;
+    --text-muted:#8D95AC;
+    --gold:#D9A75C;
+    --gold-dim:#8C7248;
+    --rose:#C98B7D;
+    --teal:#6FA8A0;
+    --danger:#C97B7B;
+    --radius-lg:20px;
+    --radius-md:14px;
+    --radius-sm:10px;
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    min-height:100vh;
+    overscroll-behavior-y:contain;
+  }
+
+  body{
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+
+  h1,h2,.display{
+    font-family:'Quicksand',system-ui,sans-serif;
+  }
+
+  .app{
+    max-width:480px;
+    margin:0 auto;
+    padding:24px 18px 40px;
+  }
+
+  header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:22px;
+  }
+
+  header h1{
+    font-size:22px;
+    font-weight:700;
+    margin:0;
+    letter-spacing:0.2px;
+  }
+
+  header .subtitle{
+    font-size:13px;
+    color:var(--text-muted);
+  }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:20px;
+    margin-bottom:16px;
+  }
+
+  /* ---- Feed type picker ---- */
+  .type-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:10px;
+  }
+
+  .type-btn{
+    background:var(--surface-raised);
+    border:1.5px solid var(--border);
+    border-radius:var(--radius-md);
+    color:var(--text);
+    padding:16px 8px;
+    font-family:'Inter';
+    font-size:13px;
+    font-weight:600;
+    text-align:center;
+    line-height:1.3;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+
+  .type-btn .emoji{
+    display:block;
+    font-size:22px;
+    margin-bottom:6px;
+  }
+
+  .type-btn.selected{
+    border-color:var(--gold);
+    background:rgba(217,167,92,0.12);
+  }
+
+  /* ---- Big action button ---- */
+  .btn-primary{
+    width:100%;
+    padding:18px;
+    border:none;
+    border-radius:var(--radius-md);
+    background:var(--gold);
+    color:#1E2330;
+    font-family:'Quicksand';
+    font-weight:700;
+    font-size:17px;
+    cursor:pointer;
+    transition:opacity .15s ease, transform .1s ease;
+  }
+  .btn-primary:active{ transform:scale(0.98); }
+  .btn-primary:disabled{
+    background:var(--gold-dim);
+    color:#5C5342;
+    cursor:not-allowed;
+  }
+
+  .btn-stop{
+    background:var(--danger);
+  }
+
+  .btn-secondary{
+    width:100%;
+    padding:14px;
+    border:1.5px solid var(--border);
+    border-radius:var(--radius-md);
+    background:transparent;
+    color:var(--text-muted);
+    font-family:'Inter';
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    margin-top:10px;
+  }
+
+  .link-btn{
+    background:none;
+    border:none;
+    color:var(--text-muted);
+    font-size:13px;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    cursor:pointer;
+    padding:8px 0;
+  }
+
+  /* ---- Timer ---- */
+  .timer-display{
+    text-align:center;
+    padding:22px 0 26px;
+  }
+  .timer-display .elapsed{
+    font-family:'Quicksand';
+    font-size:52px;
+    font-weight:700;
+    letter-spacing:1px;
+    font-variant-numeric:tabular-nums;
+  }
+  .timer-display .type-tag{
+    display:inline-block;
+    margin-top:8px;
+    font-size:13px;
+    color:var(--text-muted);
+  }
+
+  /* ---- Detail form (after stop) ---- */
+  .field{
+    margin-bottom:18px;
+  }
+  .field label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    color:var(--text-muted);
+    margin-bottom:8px;
+  }
+
+  .field input[type="number"], .field input[type="text"], .field textarea, .field input[type="datetime-local"]{
+    width:100%;
+    background:var(--surface-raised);
+    border:1.5px solid var(--border);
+    border-radius:var(--radius-sm);
+    color:var(--text);
+    font-family:'Inter';
+    font-size:16px;
+    padding:12px 14px;
+  }
+  .field textarea{ resize:none; min-height:44px; }
+
+  .amount-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .amount-row input{ flex:1; text-align:center; }
+  .stepper{
+    width:44px;
+    height:44px;
+    border-radius:var(--radius-sm);
+    border:1.5px solid var(--border);
+    background:var(--surface-raised);
+    color:var(--text);
+    font-size:20px;
+    cursor:pointer;
+  }
+
+  .fuss-grid{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:8px;
+  }
+  .fuss-btn{
+    background:var(--surface-raised);
+    border:1.5px solid var(--border);
+    border-radius:var(--radius-sm);
+    padding:10px 2px;
+    font-size:22px;
+    cursor:pointer;
+  }
+  .fuss-btn.selected{
+    border-color:var(--rose);
+    background:rgba(201,139,125,0.15);
+  }
+
+  .duration-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:14px;
+    color:var(--text-muted);
+    margin-bottom:18px;
+  }
+  .duration-row strong{
+    color:var(--text);
+    font-family:'Quicksand';
+    font-size:17px;
+  }
+
+  /* ---- Log list ---- */
+  .log-heading{
+    font-size:13px;
+    font-weight:600;
+    color:var(--text-muted);
+    margin:26px 0 10px 4px;
+    text-transform:none;
+  }
+
+  .log-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 4px;
+    border-bottom:1px solid var(--border);
+  }
+  .log-item:last-child{ border-bottom:none; }
+
+  .log-dot{
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:16px;
+    flex-shrink:0;
+  }
+  .log-dot.direct{ background:rgba(111,168,160,0.18); }
+  .log-dot.expressed{ background:rgba(217,167,92,0.18); }
+  .log-dot.formula{ background:rgba(201,139,125,0.18); }
+
+  .log-main{ flex:1; min-width:0; }
+  .log-main .top-line{
+    font-size:14px;
+    font-weight:600;
+  }
+  .log-main .sub-line{
+    font-size:12.5px;
+    color:var(--text-muted);
+    margin-top:2px;
+  }
+
+  .log-delete{
+    background:none;
+    border:none;
+    color:var(--text-muted);
+    font-size:18px;
+    cursor:pointer;
+    padding:6px;
+    flex-shrink:0;
+  }
+
+  .empty-state{
+    text-align:center;
+    color:var(--text-muted);
+    font-size:13.5px;
+    padding:30px 10px;
+  }
+
+  .status-line{
+    text-align:center;
+    font-size:12.5px;
+    color:var(--text-muted);
+    margin-top:4px;
+  }
+
+  .hidden{ display:none !important; }
+
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(10,12,18,0.6);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    z-index:50;
+  }
+  .modal-sheet{
+    background:var(--surface);
+    border-radius:20px 20px 0 0;
+    width:100%;
+    max-width:480px;
+    padding:22px 18px calc(22px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--border);
+  }
+  .modal-sheet h2{
+    font-size:17px;
+    margin:0 0 16px;
+  }
+  .modal-row{
+    display:flex;
+    gap:10px;
+  }
+  .modal-row .field{ flex:1; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div>
+      <h1>Feed Log</h1>
+      <div class="subtitle" id="statusText">Connecting…</div>
+    </div>
+  </header>
+
+  <!-- STATE: pick type -->
+  <div class="card" id="pickTypeCard">
+    <div class="type-grid">
+      <button class="type-btn" data-type="direct"><span class="emoji">🤱</span>Direct BM</button>
+      <button class="type-btn" data-type="expressed"><span class="emoji">🍼</span>Expressed BM</button>
+      <button class="type-btn" data-type="formula"><span class="emoji">🥛</span>Formula</button>
+    </div>
+    <button class="btn-primary" id="startBtn" style="margin-top:16px;" disabled>Start feed</button>
+    <button class="link-btn" id="manualEntryLink" style="display:block;text-align:center;margin:10px auto 0;">Log a past feed instead</button>
+  </div>
+
+  <!-- STATE: running timer -->
+  <div class="card hidden" id="runningCard">
+    <div class="timer-display">
+      <div class="elapsed" id="elapsedTime">00:00</div>
+      <div class="type-tag" id="runningTypeTag"></div>
+    </div>
+    <button class="btn-primary btn-stop" id="stopBtn">Stop feed</button>
+  </div>
+
+  <!-- STATE: details after stop -->
+  <div class="card hidden" id="detailsCard">
+    <div class="duration-row">
+      <span>Duration</span>
+      <strong id="durationLabel">0m</strong>
+    </div>
+
+    <div class="field hidden" id="amountField">
+      <label>Amount (ml)</label>
+      <div class="amount-row">
+        <button class="stepper" id="amtMinus">−</button>
+        <input type="number" id="amountInput" inputmode="numeric" placeholder="0" />
+        <button class="stepper" id="amtPlus">+</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Fussiness</label>
+      <div class="fuss-grid">
+        <button class="fuss-btn" data-level="1">😌</button>
+        <button class="fuss-btn" data-level="2">🙂</button>
+        <button class="fuss-btn" data-level="3">😐</button>
+        <button class="fuss-btn" data-level="4">😣</button>
+        <button class="fuss-btn" data-level="5">😭</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Notes (optional)</label>
+      <textarea id="notesInput" placeholder="Anything worth remembering…"></textarea>
+    </div>
+
+    <button class="btn-primary" id="saveBtn">Save feed</button>
+    <button class="btn-secondary" id="discardBtn">Discard</button>
+  </div>
+
+  <div class="log-heading">Recent feeds</div>
+  <div class="card" style="padding:6px 14px;">
+    <div id="logList"><div class="empty-state">No feeds logged yet</div></div>
+  </div>
+</div>
+
+<!-- Manual past-entry modal -->
+<div class="modal-overlay hidden" id="manualModal">
+  <div class="modal-sheet">
+    <h2>Log a past feed</h2>
+    <div class="type-grid" id="manualTypeGrid" style="margin-bottom:16px;">
+      <button class="type-btn" data-type="direct"><span class="emoji">🤱</span>Direct BM</button>
+      <button class="type-btn" data-type="expressed"><span class="emoji">🍼</span>Expressed BM</button>
+      <button class="type-btn" data-type="formula"><span class="emoji">🥛</span>Formula</button>
+    </div>
+    <div class="modal-row">
+      <div class="field">
+        <label>Start</label>
+        <input type="datetime-local" id="manualStart" />
+      </div>
+      <div class="field">
+        <label>End</label>
+        <input type="datetime-local" id="manualEnd" />
+      </div>
+    </div>
+    <div class="field hidden" id="manualAmountField">
+      <label>Amount (ml)</label>
+      <input type="number" id="manualAmount" inputmode="numeric" placeholder="0" />
+    </div>
+    <div class="field">
+      <label>Fussiness</label>
+      <div class="fuss-grid" id="manualFussGrid">
+        <button class="fuss-btn" data-level="1">😌</button>
+        <button class="fuss-btn" data-level="2">🙂</button>
+        <button class="fuss-btn" data-level="3">😐</button>
+        <button class="fuss-btn" data-level="4">😣</button>
+        <button class="fuss-btn" data-level="5">😭</button>
+      </div>
+    </div>
+    <button class="btn-primary" id="manualSaveBtn">Save feed</button>
+    <button class="btn-secondary" id="manualCancelBtn">Cancel</button>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, deleteDoc, doc,
+    onSnapshot, query, orderBy, limit, Timestamp
+  } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+
+  // ---- Firebase config ----
+  const firebaseConfig = {
+    apiKey: "AIzaSyBQlU5-yi-zmWu3jIdl4BRLaXUxOrAw50w",
+    authDomain: "baby-feed-tracker-841da.firebaseapp.com",
+    projectId: "baby-feed-tracker-841da",
+    storageBucket: "baby-feed-tracker-841da.firebasestorage.app",
+    messagingSenderId: "288607959236",
+    appId: "1:288607959236:web:5c4d4128d6770fb47a7191"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const feedsCol = collection(db, "feeds");
+
+  // ---- Elements ----
+  const statusText = document.getElementById('statusText');
+
+  const pickTypeCard = document.getElementById('pickTypeCard');
+  const runningCard = document.getElementById('runningCard');
+  const detailsCard = document.getElementById('detailsCard');
+
+  const startBtn = document.getElementById('startBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const saveBtn = document.getElementById('saveBtn');
+  const discardBtn = document.getElementById('discardBtn');
+
+  const elapsedTimeEl = document.getElementById('elapsedTime');
+  const runningTypeTag = document.getElementById('runningTypeTag');
+  const durationLabel = document.getElementById('durationLabel');
+
+  const amountField = document.getElementById('amountField');
+  const amountInput = document.getElementById('amountInput');
+  const notesInput = document.getElementById('notesInput');
+
+  const logList = document.getElementById('logList');
+
+  const manualEntryLink = document.getElementById('manualEntryLink');
+  const manualModal = document.getElementById('manualModal');
+  const manualCancelBtn = document.getElementById('manualCancelBtn');
+  const manualSaveBtn = document.getElementById('manualSaveBtn');
+  const manualStart = document.getElementById('manualStart');
+  const manualEnd = document.getElementById('manualEnd');
+  const manualAmountField = document.getElementById('manualAmountField');
+  const manualAmount = document.getElementById('manualAmount');
+
+  const TYPE_LABELS = { direct: 'Direct BM', expressed: 'Expressed BM', formula: 'Formula' };
+  const TYPE_EMOJI = { direct: '🤱', expressed: '🍼', formula: '🥛' };
+  const FUSS_EMOJI = { 1:'😌', 2:'🙂', 3:'😐', 4:'😣', 5:'😭' };
+
+  // ---- App state ----
+  let selectedType = null;
+  let startTime = null;
+  let timerInterval = null;
+  let pendingFussiness = null;
+
+  let manualSelectedType = null;
+  let manualFussiness = null;
+
+  function fmtElapsed(ms){
+    const totalSec = Math.floor(ms/1000);
+    const m = String(Math.floor(totalSec/60)).padStart(2,'0');
+    const s = String(totalSec%60).padStart(2,'0');
+    return `${m}:${s}`;
+  }
+
+  function showsAmount(type){
+    return type === 'expressed' || type === 'formula';
+  }
+
+  // ---- Type picker (main flow) ----
+  document.querySelectorAll('#pickTypeCard .type-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#pickTypeCard .type-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedType = btn.dataset.type;
+      startBtn.disabled = false;
+    });
+  });
+
+  startBtn.addEventListener('click', ()=>{
+    startTime = new Date();
+    pickTypeCard.classList.add('hidden');
+    runningCard.classList.remove('hidden');
+    runningTypeTag.textContent = `${TYPE_EMOJI[selectedType]} ${TYPE_LABELS[selectedType]}`;
+    elapsedTimeEl.textContent = '00:00';
+    timerInterval = setInterval(()=>{
+      elapsedTimeEl.textContent = fmtElapsed(Date.now() - startTime.getTime());
+    }, 1000);
+  });
+
+  stopBtn.addEventListener('click', ()=>{
+    clearInterval(timerInterval);
+    window._endTime = new Date();
+    runningCard.classList.add('hidden');
+    detailsCard.classList.remove('hidden');
+    const durMs = window._endTime.getTime() - startTime.getTime();
+    const durMin = Math.max(1, Math.round(durMs/60000));
+    durationLabel.textContent = `${durMin}m`;
+    amountField.classList.toggle('hidden', !showsAmount(selectedType));
+    pendingFussiness = null;
+    document.querySelectorAll('#detailsCard .fuss-btn').forEach(b=>b.classList.remove('selected'));
+    amountInput.value = '';
+    notesInput.value = '';
+  });
+
+  document.querySelectorAll('#detailsCard .fuss-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#detailsCard .fuss-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      pendingFussiness = parseInt(btn.dataset.level, 10);
+    });
+  });
+
+  document.getElementById('amtMinus').addEventListener('click', ()=>{
+    amountInput.value = Math.max(0, (parseInt(amountInput.value,10)||0) - 10);
+  });
+  document.getElementById('amtPlus').addEventListener('click', ()=>{
+    amountInput.value = (parseInt(amountInput.value,10)||0) + 10;
+  });
+
+  function resetToPick(){
+    selectedType = null;
+    startTime = null;
+    pendingFussiness = null;
+    document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('selected'));
+    startBtn.disabled = true;
+    detailsCard.classList.add('hidden');
+    runningCard.classList.add('hidden');
+    pickTypeCard.classList.remove('hidden');
+  }
+
+  discardBtn.addEventListener('click', resetToPick);
+
+  saveBtn.addEventListener('click', async ()=>{
+    const endTime = window._endTime || new Date();
+    const amount = showsAmount(selectedType) ? (parseInt(amountInput.value,10) || null) : null;
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving…';
+    try{
+      await addDoc(feedsCol, {
+        type: selectedType,
+        startTime: Timestamp.fromDate(startTime),
+        endTime: Timestamp.fromDate(endTime),
+        durationSec: Math.max(1, Math.round((endTime.getTime()-startTime.getTime())/1000)),
+        amountMl: amount,
+        fussiness: pendingFussiness,
+        notes: notesInput.value.trim() || null,
+        createdAt: Timestamp.now()
+      });
+    } catch(e){
+      alert('Could not save — check your connection and try again.');
+      console.error(e);
+    }
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Save feed';
+    resetToPick();
+  });
+
+  // ---- Manual past-entry flow ----
+  function openManualModal(){
+    manualSelectedType = null;
+    manualFussiness = null;
+    document.querySelectorAll('#manualTypeGrid .type-btn').forEach(b=>b.classList.remove('selected'));
+    document.querySelectorAll('#manualFussGrid .fuss-btn').forEach(b=>b.classList.remove('selected'));
+    manualAmountField.classList.add('hidden');
+    manualAmount.value = '';
+    const now = new Date();
+    const localNow = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+    manualStart.value = localNow;
+    manualEnd.value = localNow;
+    manualModal.classList.remove('hidden');
+  }
+
+  manualEntryLink.addEventListener('click', openManualModal);
+  manualCancelBtn.addEventListener('click', ()=> manualModal.classList.add('hidden'));
+
+  document.querySelectorAll('#manualTypeGrid .type-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#manualTypeGrid .type-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      manualSelectedType = btn.dataset.type;
+      manualAmountField.classList.toggle('hidden', !showsAmount(manualSelectedType));
+    });
+  });
+
+  document.querySelectorAll('#manualFussGrid .fuss-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#manualFussGrid .fuss-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      manualFussiness = parseInt(btn.dataset.level, 10);
+    });
+  });
+
+  manualSaveBtn.addEventListener('click', async ()=>{
+    if(!manualSelectedType){ alert('Pick a feed type'); return; }
+    const start = new Date(manualStart.value);
+    const end = new Date(manualEnd.value);
+    if(isNaN(start) || isNaN(end) || end < start){ alert('Check the start/end times'); return; }
+    const amount = showsAmount(manualSelectedType) ? (parseInt(manualAmount.value,10) || null) : null;
+    manualSaveBtn.disabled = true;
+    manualSaveBtn.textContent = 'Saving…';
+    try{
+      await addDoc(feedsCol, {
+        type: manualSelectedType,
+        startTime: Timestamp.fromDate(start),
+        endTime: Timestamp.fromDate(end),
+        durationSec: Math.max(1, Math.round((end.getTime()-start.getTime())/1000)),
+        amountMl: amount,
+        fussiness: manualFussiness,
+        notes: null,
+        createdAt: Timestamp.now()
+      });
+      manualModal.classList.add('hidden');
+    } catch(e){
+      alert('Could not save — check your connection and try again.');
+      console.error(e);
+    }
+    manualSaveBtn.disabled = false;
+    manualSaveBtn.textContent = 'Save feed';
+  });
+
+  // ---- Live feed log ----
+  function fmtTime(d){
+    return d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
+  }
+  function fmtDayLabel(d){
+    const today = new Date();
+    const isToday = d.toDateString() === today.toDateString();
+    const yest = new Date(today); yest.setDate(today.getDate()-1);
+    const isYest = d.toDateString() === yest.toDateString();
+    if(isToday) return 'Today';
+    if(isYest) return 'Yesterday';
+    return d.toLocaleDateString([], { month:'short', day:'numeric' });
+  }
+
+  async function handleDelete(id){
+    if(!confirm('Delete this feed entry?')) return;
+    try{
+      await deleteDoc(doc(db, 'feeds', id));
+    }catch(e){
+      alert('Could not delete — check your connection.');
+      console.error(e);
+    }
+  }
+
+  const q = query(feedsCol, orderBy('startTime', 'desc'), limit(30));
+  onSnapshot(q, (snapshot)=>{
+    statusText.textContent = 'Synced';
+    if(snapshot.empty){
+      logList.innerHTML = '<div class="empty-state">No feeds logged yet</div>';
+      return;
+    }
+    let html = '';
+    let lastDayLabel = null;
+    snapshot.forEach(docSnap=>{
+      const f = docSnap.data();
+      const start = f.startTime.toDate();
+      const dayLabel = fmtDayLabel(start);
+      if(dayLabel !== lastDayLabel){
+        html += `<div style="font-size:11.5px;color:var(--text-muted);font-weight:600;margin:${lastDayLabel===null?'2px':'14px'} 0 4px 4px;">${dayLabel}</div>`;
+        lastDayLabel = dayLabel;
+      }
+      const durMin = Math.round(f.durationSec/60);
+      const parts = [`${fmtTime(start)}`, `${durMin}m`];
+      if(f.amountMl) parts.push(`${f.amountMl}ml`);
+      if(f.fussiness) parts.push(FUSS_EMOJI[f.fussiness]);
+      html += `
+        <div class="log-item">
+          <div class="log-dot ${f.type}">${TYPE_EMOJI[f.type]}</div>
+          <div class="log-main">
+            <div class="top-line">${TYPE_LABELS[f.type]}</div>
+            <div class="sub-line">${parts.join(' · ')}</div>
+          </div>
+          <button class="log-delete" data-id="${docSnap.id}">✕</button>
+        </div>`;
+    });
+    logList.innerHTML = html;
+    logList.querySelectorAll('.log-delete').forEach(btn=>{
+      btn.addEventListener('click', ()=> handleDelete(btn.dataset.id));
+    });
+  }, (err)=>{
+    statusText.textContent = 'Offline — check connection';
+    console.error(err);
+  });
+
+  // Register service worker for installability (best-effort; safe to ignore failures)
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+</script>
+</body>
+</html>
