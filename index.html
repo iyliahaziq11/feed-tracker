@@ -35,6 +35,91 @@
     --radius-sm:10px;
   }
 
+  /* ---- Tabs ---- */
+  .tabbar{
+    display:flex;
+    gap:8px;
+    margin-bottom:18px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-md);
+    padding:4px;
+  }
+  .tabbar button{
+    flex:1;
+    border:none;
+    background:none;
+    color:var(--text-muted);
+    font-family:'Inter';
+    font-weight:600;
+    font-size:14px;
+    padding:10px 0;
+    border-radius:10px;
+    cursor:pointer;
+  }
+  .tabbar button.active{
+    background:var(--surface-raised);
+    color:var(--text);
+  }
+
+  /* ---- Insights ---- */
+  .seg-group{
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    margin-bottom:14px;
+    -ms-overflow-style:none;
+    scrollbar-width:none;
+  }
+  .seg-group::-webkit-scrollbar{ display:none; }
+  .seg-btn{
+    flex:0 0 auto;
+    background:var(--surface-raised);
+    border:1.5px solid var(--border);
+    border-radius:999px;
+    color:var(--text-muted);
+    font-family:'Inter';
+    font-size:12.5px;
+    font-weight:600;
+    padding:8px 14px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .seg-btn.selected{
+    border-color:var(--gold);
+    color:var(--text);
+    background:rgba(217,167,92,0.12);
+  }
+  .chart-wrap{
+    position:relative;
+    height:240px;
+    margin-top:6px;
+  }
+  .insight-summary{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .insight-stat{
+    flex:1;
+    background:var(--surface-raised);
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    padding:12px;
+    text-align:center;
+  }
+  .insight-stat .num{
+    font-family:'Quicksand';
+    font-size:20px;
+    font-weight:700;
+  }
+  .insight-stat .lbl{
+    font-size:11px;
+    color:var(--text-muted);
+    margin-top:2px;
+  }
+
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 
   html,body{
@@ -355,9 +440,16 @@
   }
   .modal-row{
     display:flex;
-    gap:10px;
+    flex-direction:column;
+    gap:0;
   }
   .modal-row .field{ flex:1; }
+
+  /* datetime-local inputs render tightly on iOS Safari — give them room */
+  input[type="datetime-local"]{
+    min-height:44px;
+    font-size:16px; /* prevents iOS auto-zoom on focus */
+  }
 </style>
 </head>
 <body>
@@ -369,6 +461,23 @@
       <div class="subtitle" id="statusText">Connecting…</div>
     </div>
   </header>
+
+  <div class="tabbar">
+    <button class="active" data-tab="log">Log</button>
+    <button data-tab="insights">Insights</button>
+  </div>
+
+  <div id="logView">
+
+  <!-- Today's summary -->
+  <div class="card" id="todaySummaryCard">
+    <div class="insight-summary" style="margin-bottom:0;">
+      <div class="insight-stat"><div class="num" id="todayTotalMl">–</div><div class="lbl">total ml today</div></div>
+      <div class="insight-stat"><div class="num" id="todayAvgMl">–</div><div class="lbl">avg ml / feed</div></div>
+      <div class="insight-stat"><div class="num" id="todayFeedCount">–</div><div class="lbl">feeds today</div></div>
+    </div>
+    <div style="font-size:11px;color:var(--text-muted);margin-top:10px;text-align:center;">~ml = estimated from feeding time for Direct BM</div>
+  </div>
 
   <!-- STATE: pick type -->
   <div class="card" id="pickTypeCard">
@@ -430,6 +539,34 @@
   <div class="card" style="padding:6px 14px;">
     <div id="logList"><div class="empty-state">No feeds logged yet</div></div>
   </div>
+
+  </div><!-- /logView -->
+
+  <!-- INSIGHTS VIEW -->
+  <div id="insightsView" class="hidden">
+
+    <div class="seg-group" id="metricGroup">
+      <button class="seg-btn selected" data-metric="amount">Amount (ml)</button>
+      <button class="seg-btn" data-metric="count">Feed count</button>
+      <button class="seg-btn" data-metric="duration">Avg duration (min)</button>
+    </div>
+
+    <div class="seg-group" id="granGroup">
+      <button class="seg-btn selected" data-gran="hour">By hour of day</button>
+      <button class="seg-btn" data-gran="day">By day</button>
+      <button class="seg-btn" data-gran="week">By week</button>
+    </div>
+
+    <div class="card">
+      <div class="insight-summary" id="insightSummary"></div>
+      <div class="chart-wrap">
+        <canvas id="insightChart"></canvas>
+      </div>
+      <div class="status-line" id="insightStatus"></div>
+    </div>
+
+  </div><!-- /insightsView -->
+
 </div>
 
 <!-- Manual past-entry modal -->
@@ -444,11 +581,11 @@
     <div class="modal-row">
       <div class="field">
         <label>Start</label>
-        <input type="datetime-local" id="manualStart" />
+        <input type="datetime-local" id="manualStart" step="300" />
       </div>
       <div class="field">
         <label>End</label>
-        <input type="datetime-local" id="manualEnd" />
+        <input type="datetime-local" id="manualEnd" step="300" />
       </div>
     </div>
     <div class="field hidden" id="manualAmountField">
@@ -470,11 +607,12 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
   import {
     getFirestore, collection, addDoc, deleteDoc, doc,
-    onSnapshot, query, orderBy, limit, Timestamp
+    onSnapshot, query, orderBy, limit, getDocs, Timestamp
   } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 
   // ---- Firebase config ----
@@ -525,6 +663,21 @@
   const TYPE_LABELS = { direct: 'Direct BM', expressed: 'Expressed BM', formula: 'Formula' };
   const TYPE_EMOJI = { direct: '🤱', expressed: '🍼', formula: '🥛' };
   const FUSS_EMOJI = { 1:'😌', 2:'🙂', 3:'😐', 4:'😣', 5:'😭' };
+
+  // Rough estimate for direct breastfeeds with no measured amount.
+  // Based on published milk-transfer studies averaging ~10-11 ml/minute
+  // during active nursing (e.g. mean 117ml over ~10.5 min sessions).
+  // Individual transfer varies a lot (studies show 3-4x range between
+  // feeds/infants), so this is a ballpark for trend-spotting only —
+  // not a substitute for weight checks if you have real supply concerns.
+  const ML_PER_MIN_ESTIMATE = 10;
+  function estimateDirectAmount(durationMin){
+    return Math.round(durationMin * ML_PER_MIN_ESTIMATE);
+  }
+
+  const todayTotalMlEl = document.getElementById('todayTotalMl');
+  const todayAvgMlEl = document.getElementById('todayAvgMl');
+  const todayFeedCountEl = document.getElementById('todayFeedCount');
 
   // ---- App state ----
   let selectedType = null;
@@ -612,7 +765,13 @@
 
   saveBtn.addEventListener('click', async ()=>{
     const endTime = window._endTime || new Date();
-    const amount = showsAmount(selectedType) ? (parseInt(amountInput.value,10) || null) : null;
+    const durationMin = Math.max(1, (endTime.getTime()-startTime.getTime())/60000);
+    let amount = showsAmount(selectedType) ? (parseInt(amountInput.value,10) || null) : null;
+    let isEstimated = false;
+    if(selectedType === 'direct' && amount === null){
+      amount = estimateDirectAmount(durationMin);
+      isEstimated = true;
+    }
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving…';
     try{
@@ -622,6 +781,7 @@
         endTime: Timestamp.fromDate(endTime),
         durationSec: Math.max(1, Math.round((endTime.getTime()-startTime.getTime())/1000)),
         amountMl: amount,
+        isEstimated: isEstimated,
         fussiness: pendingFussiness,
         notes: notesInput.value.trim() || null,
         createdAt: Timestamp.now()
@@ -675,7 +835,13 @@
     const start = new Date(manualStart.value);
     const end = new Date(manualEnd.value);
     if(isNaN(start) || isNaN(end) || end < start){ alert('Check the start/end times'); return; }
-    const amount = showsAmount(manualSelectedType) ? (parseInt(manualAmount.value,10) || null) : null;
+    const durationMin = Math.max(1, (end.getTime()-start.getTime())/60000);
+    let amount = showsAmount(manualSelectedType) ? (parseInt(manualAmount.value,10) || null) : null;
+    let isEstimated = false;
+    if(manualSelectedType === 'direct' && amount === null){
+      amount = estimateDirectAmount(durationMin);
+      isEstimated = true;
+    }
     manualSaveBtn.disabled = true;
     manualSaveBtn.textContent = 'Saving…';
     try{
@@ -685,6 +851,7 @@
         endTime: Timestamp.fromDate(end),
         durationSec: Math.max(1, Math.round((end.getTime()-start.getTime())/1000)),
         amountMl: amount,
+        isEstimated: isEstimated,
         fussiness: manualFussiness,
         notes: null,
         createdAt: Timestamp.now()
@@ -722,9 +889,24 @@
     }
   }
 
-  const q = query(feedsCol, orderBy('startTime', 'desc'), limit(30));
+  const q = query(feedsCol, orderBy('startTime', 'desc'), limit(60));
   onSnapshot(q, (snapshot)=>{
     statusText.textContent = 'Synced';
+
+    // ---- Today's summary ----
+    const todayKey = new Date().toDateString();
+    let todayTotal = 0, todayAmountCount = 0, todayFeedCount = 0;
+    snapshot.forEach(docSnap=>{
+      const f = docSnap.data();
+      const start = f.startTime.toDate();
+      if(start.toDateString() !== todayKey) return;
+      todayFeedCount += 1;
+      if(f.amountMl){ todayTotal += f.amountMl; todayAmountCount += 1; }
+    });
+    todayFeedCountEl.textContent = todayFeedCount || '0';
+    todayTotalMlEl.textContent = todayAmountCount ? Math.round(todayTotal) : '–';
+    todayAvgMlEl.textContent = todayAmountCount ? Math.round(todayTotal/todayAmountCount) : '–';
+
     if(snapshot.empty){
       logList.innerHTML = '<div class="empty-state">No feeds logged yet</div>';
       return;
@@ -741,7 +923,7 @@
       }
       const durMin = Math.round(f.durationSec/60);
       const parts = [`${fmtTime(start)}`, `${durMin}m`];
-      if(f.amountMl) parts.push(`${f.amountMl}ml`);
+      if(f.amountMl) parts.push(f.isEstimated ? `~${f.amountMl}ml` : `${f.amountMl}ml`);
       if(f.fussiness) parts.push(FUSS_EMOJI[f.fussiness]);
       html += `
         <div class="log-item">
@@ -765,6 +947,213 @@
   // Register service worker for installability (best-effort; safe to ignore failures)
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+
+  // ================= INSIGHTS =================
+  const logView = document.getElementById('logView');
+  const insightsView = document.getElementById('insightsView');
+  const insightStatus = document.getElementById('insightStatus');
+  const insightSummary = document.getElementById('insightSummary');
+  let allFeedsCache = null;
+  let chartInstance = null;
+  let currentMetric = 'amount';
+  let currentGran = 'hour';
+
+  document.querySelectorAll('.tabbar button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tabbar button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.tab;
+      logView.classList.toggle('hidden', tab !== 'log');
+      insightsView.classList.toggle('hidden', tab !== 'insights');
+      if(tab === 'insights') loadInsights();
+    });
+  });
+
+  document.querySelectorAll('#metricGroup .seg-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#metricGroup .seg-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      currentMetric = btn.dataset.metric;
+      renderInsights();
+    });
+  });
+
+  document.querySelectorAll('#granGroup .seg-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#granGroup .seg-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      currentGran = btn.dataset.gran;
+      renderInsights();
+    });
+  });
+
+  async function loadInsights(){
+    insightStatus.textContent = 'Loading…';
+    try{
+      const snap = await getDocs(query(feedsCol, orderBy('startTime', 'asc'), limit(5000)));
+      allFeedsCache = [];
+      snap.forEach(d=>{
+        const f = d.data();
+        allFeedsCache.push({
+          type: f.type,
+          start: f.startTime.toDate(),
+          durationMin: f.durationSec / 60,
+          amountMl: f.amountMl || null
+        });
+      });
+      insightStatus.textContent = allFeedsCache.length
+        ? `${allFeedsCache.length} feeds loaded`
+        : 'No data yet — log a few feeds first';
+      renderInsights();
+    }catch(e){
+      insightStatus.textContent = 'Could not load data — check your connection';
+      console.error(e);
+    }
+  }
+
+  function weekLabel(d){
+    const monday = new Date(d);
+    const day = (monday.getDay() + 6) % 7; // 0 = Monday
+    monday.setDate(monday.getDate() - day);
+    return monday.toLocaleDateString([], { month:'short', day:'numeric' });
+  }
+  function weekKey(d){
+    const monday = new Date(d);
+    const day = (monday.getDay() + 6) % 7;
+    monday.setDate(monday.getDate() - day);
+    monday.setHours(0,0,0,0);
+    return monday.getTime();
+  }
+  function dayKey(d){
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  }
+  function dayLabel(d){
+    return d.toLocaleDateString([], { month:'short', day:'numeric' });
+  }
+  function hourLabel(h){
+    if(h === 0) return '12am';
+    if(h === 12) return 'noon';
+    return h < 12 ? `${h}am` : `${h-12}pm`;
+  }
+
+  function metricValue(feed){
+    if(currentMetric === 'amount') return feed.amountMl; // null for direct BM, excluded from average
+    if(currentMetric === 'duration') return feed.durationMin;
+    return 1; // count
+  }
+
+  function aggregate(feeds){
+    // buckets: Map key -> {sum, n}
+    const buckets = new Map();
+    const order = [];
+
+    feeds.forEach(f=>{
+      const v = metricValue(f);
+      if(v === null || v === undefined) return; // skip missing (e.g. amount on direct BM)
+
+      let key, label;
+      if(currentGran === 'hour'){
+        key = f.start.getHours();
+        label = hourLabel(key);
+      } else if(currentGran === 'day'){
+        key = dayKey(f.start);
+        label = dayLabel(f.start);
+      } else {
+        key = weekKey(f.start);
+        label = 'Wk of ' + weekLabel(f.start);
+      }
+
+      if(!buckets.has(key)){
+        buckets.set(key, { sum:0, n:0, label });
+        order.push(key);
+      }
+      const b = buckets.get(key);
+      b.sum += v;
+      b.n += 1;
+    });
+
+    if(currentGran === 'hour'){
+      // always show all 24 hours in order, even if empty
+      const hours = Array.from({length:24}, (_,h)=>h);
+      return hours.map(h=>{
+        const b = buckets.get(h);
+        return {
+          label: hourLabel(h),
+          value: b ? (currentMetric === 'count' ? b.sum : b.sum / b.n) : 0
+        };
+      });
+    }
+
+    order.sort((a,b)=>a-b);
+    // keep most recent 30 buckets so the chart stays readable
+    const recentKeys = order.slice(-30);
+    return recentKeys.map(k=>{
+      const b = buckets.get(k);
+      return {
+        label: b.label,
+        value: currentMetric === 'count' ? b.sum : b.sum / b.n
+      };
+    });
+  }
+
+  function metricUnit(){
+    if(currentMetric === 'amount') return 'ml';
+    if(currentMetric === 'duration') return 'min';
+    return 'feeds';
+  }
+
+  function renderSummary(feeds){
+    const withAmount = feeds.filter(f=>f.amountMl != null);
+    const totalAmount = withAmount.reduce((s,f)=>s+f.amountMl, 0);
+    const days = new Set(feeds.map(f=>dayKey(f.start))).size || 1;
+    const avgPerDay = Math.round(totalAmount / days);
+    const avgDuration = feeds.length ? Math.round(feeds.reduce((s,f)=>s+f.durationMin,0)/feeds.length) : 0;
+    const avgFeedsPerDay = (feeds.length / days).toFixed(1);
+
+    insightSummary.innerHTML = `
+      <div class="insight-stat"><div class="num">${avgPerDay}</div><div class="lbl">avg ml / day</div></div>
+      <div class="insight-stat"><div class="num">${avgFeedsPerDay}</div><div class="lbl">feeds / day</div></div>
+      <div class="insight-stat"><div class="num">${avgDuration}m</div><div class="lbl">avg duration</div></div>
+    `;
+  }
+
+  function renderInsights(){
+    if(!allFeedsCache) return;
+    if(allFeedsCache.length === 0){
+      insightSummary.innerHTML = '';
+      if(chartInstance){ chartInstance.destroy(); chartInstance = null; }
+      return;
+    }
+    renderSummary(allFeedsCache);
+    const points = aggregate(allFeedsCache);
+    const ctx = document.getElementById('insightChart').getContext('2d');
+    const labels = points.map(p=>p.label);
+    const data = points.map(p=> Math.round(p.value * 10) / 10);
+
+    if(chartInstance) chartInstance.destroy();
+    chartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: metricUnit(),
+          data,
+          backgroundColor: 'rgba(217,167,92,0.75)',
+          borderRadius: 4,
+          maxBarThickness: 28
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display:false } },
+        scales: {
+          x: { ticks:{ color:'#8D95AC', font:{ size:10.5 }, maxRotation:0, autoSkip:true }, grid:{ display:false } },
+          y: { ticks:{ color:'#8D95AC', font:{ size:10.5 } }, grid:{ color:'rgba(255,255,255,0.06)' } }
+        }
+      }
+    });
   }
 </script>
 </body>
