@@ -391,15 +391,23 @@
     margin-top:2px;
   }
 
-  .log-delete{
+  .log-actions{
+    display:flex;
+    align-items:center;
+    gap:2px;
+    flex-shrink:0;
+  }
+
+  .log-edit, .log-delete{
     background:none;
     border:none;
     color:var(--text-muted);
-    font-size:18px;
+    font-size:16px;
     cursor:pointer;
     padding:6px;
     flex-shrink:0;
   }
+  .log-delete{ font-size:18px; }
 
   .empty-state{
     text-align:center;
@@ -572,7 +580,7 @@
 <!-- Manual past-entry modal -->
 <div class="modal-overlay hidden" id="manualModal">
   <div class="modal-sheet">
-    <h2>Log a past feed</h2>
+    <h2 id="manualModalTitle">Log a past feed</h2>
     <div class="type-grid" id="manualTypeGrid" style="margin-bottom:16px;">
       <button class="type-btn" data-type="direct"><span class="emoji">🤱</span>Direct BM</button>
       <button class="type-btn" data-type="expressed"><span class="emoji">🍼</span>Expressed BM</button>
@@ -602,8 +610,13 @@
         <button class="fuss-btn" data-level="5">😭</button>
       </div>
     </div>
+    <div class="field">
+      <label>Notes (optional)</label>
+      <textarea id="manualNotes" placeholder="Anything worth remembering…"></textarea>
+    </div>
     <button class="btn-primary" id="manualSaveBtn">Save feed</button>
     <button class="btn-secondary" id="manualCancelBtn">Cancel</button>
+    <button class="link-btn hidden" id="manualDeleteBtn" style="display:block;text-align:center;margin:6px auto 0;color:var(--danger);">Delete this feed</button>
   </div>
 </div>
 
@@ -611,7 +624,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
   import {
-    getFirestore, collection, addDoc, deleteDoc, doc,
+    getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
     onSnapshot, query, orderBy, limit, getDocs, Timestamp
   } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 
@@ -653,12 +666,15 @@
 
   const manualEntryLink = document.getElementById('manualEntryLink');
   const manualModal = document.getElementById('manualModal');
+  const manualModalTitle = document.getElementById('manualModalTitle');
   const manualCancelBtn = document.getElementById('manualCancelBtn');
   const manualSaveBtn = document.getElementById('manualSaveBtn');
+  const manualDeleteBtn = document.getElementById('manualDeleteBtn');
   const manualStart = document.getElementById('manualStart');
   const manualEnd = document.getElementById('manualEnd');
   const manualAmountField = document.getElementById('manualAmountField');
   const manualAmount = document.getElementById('manualAmount');
+  const manualNotes = document.getElementById('manualNotes');
 
   const TYPE_LABELS = { direct: 'Direct BM', expressed: 'Expressed BM', formula: 'Formula' };
   const TYPE_EMOJI = { direct: '🤱', expressed: '🍼', formula: '🥛' };
@@ -687,6 +703,12 @@
 
   let manualSelectedType = null;
   let manualFussiness = null;
+  let editingFeedId = null;
+  let feedsById = {};
+
+  function toLocalDatetimeValue(d){
+    return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  }
 
   function fmtElapsed(ms){
     const totalSec = Math.floor(ms/1000);
@@ -795,23 +817,66 @@
     resetToPick();
   });
 
-  // ---- Manual past-entry flow ----
+  // ---- Manual past-entry flow (also reused for editing existing feeds) ----
   function openManualModal(){
+    editingFeedId = null;
+    manualModalTitle.textContent = 'Log a past feed';
+    manualSaveBtn.textContent = 'Save feed';
+    manualDeleteBtn.classList.add('hidden');
     manualSelectedType = null;
     manualFussiness = null;
     document.querySelectorAll('#manualTypeGrid .type-btn').forEach(b=>b.classList.remove('selected'));
     document.querySelectorAll('#manualFussGrid .fuss-btn').forEach(b=>b.classList.remove('selected'));
     manualAmountField.classList.add('hidden');
     manualAmount.value = '';
-    const now = new Date();
-    const localNow = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+    manualNotes.value = '';
+    const localNow = toLocalDatetimeValue(new Date());
     manualStart.value = localNow;
     manualEnd.value = localNow;
     manualModal.classList.remove('hidden');
   }
 
+  function openEditModal(id){
+    const f = feedsById[id];
+    if(!f) return;
+    editingFeedId = id;
+    manualModalTitle.textContent = 'Edit feed';
+    manualSaveBtn.textContent = 'Save changes';
+    manualDeleteBtn.classList.remove('hidden');
+
+    manualSelectedType = f.type;
+    document.querySelectorAll('#manualTypeGrid .type-btn').forEach(b=>{
+      b.classList.toggle('selected', b.dataset.type === f.type);
+    });
+
+    manualAmountField.classList.toggle('hidden', !showsAmount(f.type));
+    manualAmount.value = f.amountMl != null ? f.amountMl : '';
+
+    manualFussiness = f.fussiness || null;
+    document.querySelectorAll('#manualFussGrid .fuss-btn').forEach(b=>{
+      b.classList.toggle('selected', parseInt(b.dataset.level,10) === f.fussiness);
+    });
+
+    manualNotes.value = f.notes || '';
+    manualStart.value = toLocalDatetimeValue(f.startTime.toDate());
+    manualEnd.value = toLocalDatetimeValue(f.endTime.toDate());
+
+    manualModal.classList.remove('hidden');
+  }
+
   manualEntryLink.addEventListener('click', openManualModal);
   manualCancelBtn.addEventListener('click', ()=> manualModal.classList.add('hidden'));
+  manualDeleteBtn.addEventListener('click', async ()=>{
+    if(!editingFeedId) return;
+    if(!confirm('Delete this feed entry?')) return;
+    try{
+      await deleteDoc(doc(db, 'feeds', editingFeedId));
+      manualModal.classList.add('hidden');
+    }catch(e){
+      alert('Could not delete — check your connection.');
+      console.error(e);
+    }
+  });
 
   document.querySelectorAll('#manualTypeGrid .type-btn').forEach(btn=>{
     btn.addEventListener('click', ()=>{
@@ -842,27 +907,33 @@
       amount = estimateDirectAmount(durationMin);
       isEstimated = true;
     }
+    const isEditing = !!editingFeedId;
+    const fields = {
+      type: manualSelectedType,
+      startTime: Timestamp.fromDate(start),
+      endTime: Timestamp.fromDate(end),
+      durationSec: Math.max(1, Math.round((end.getTime()-start.getTime())/1000)),
+      amountMl: amount,
+      isEstimated: isEstimated,
+      fussiness: manualFussiness,
+      notes: manualNotes.value.trim() || null
+    };
     manualSaveBtn.disabled = true;
-    manualSaveBtn.textContent = 'Saving…';
+    manualSaveBtn.textContent = isEditing ? 'Saving…' : 'Saving…';
     try{
-      await addDoc(feedsCol, {
-        type: manualSelectedType,
-        startTime: Timestamp.fromDate(start),
-        endTime: Timestamp.fromDate(end),
-        durationSec: Math.max(1, Math.round((end.getTime()-start.getTime())/1000)),
-        amountMl: amount,
-        isEstimated: isEstimated,
-        fussiness: manualFussiness,
-        notes: null,
-        createdAt: Timestamp.now()
-      });
+      if(isEditing){
+        await updateDoc(doc(db, 'feeds', editingFeedId), fields);
+      } else {
+        await addDoc(feedsCol, { ...fields, createdAt: Timestamp.now() });
+      }
       manualModal.classList.add('hidden');
+      editingFeedId = null;
     } catch(e){
       alert('Could not save — check your connection and try again.');
       console.error(e);
     }
     manualSaveBtn.disabled = false;
-    manualSaveBtn.textContent = 'Save feed';
+    manualSaveBtn.textContent = isEditing ? 'Save changes' : 'Save feed';
   });
 
   // ---- Live feed log ----
@@ -913,8 +984,10 @@
     }
     let html = '';
     let lastDayLabel = null;
+    feedsById = {};
     snapshot.forEach(docSnap=>{
       const f = docSnap.data();
+      feedsById[docSnap.id] = f;
       const start = f.startTime.toDate();
       const dayLabel = fmtDayLabel(start);
       if(dayLabel !== lastDayLabel){
@@ -932,12 +1005,18 @@
             <div class="top-line">${TYPE_LABELS[f.type]}</div>
             <div class="sub-line">${parts.join(' · ')}</div>
           </div>
-          <button class="log-delete" data-id="${docSnap.id}">✕</button>
+          <div class="log-actions">
+            <button class="log-edit" data-id="${docSnap.id}">✎</button>
+            <button class="log-delete" data-id="${docSnap.id}">✕</button>
+          </div>
         </div>`;
     });
     logList.innerHTML = html;
     logList.querySelectorAll('.log-delete').forEach(btn=>{
       btn.addEventListener('click', ()=> handleDelete(btn.dataset.id));
+    });
+    logList.querySelectorAll('.log-edit').forEach(btn=>{
+      btn.addEventListener('click', ()=> openEditModal(btn.dataset.id));
     });
   }, (err)=>{
     statusText.textContent = 'Offline — check connection';
