@@ -484,7 +484,6 @@
       <div class="insight-stat"><div class="num" id="todayAvgMl">–</div><div class="lbl">avg ml / feed</div></div>
       <div class="insight-stat"><div class="num" id="todayFeedCount">–</div><div class="lbl">feeds today</div></div>
     </div>
-    <div style="font-size:11px;color:var(--text-muted);margin-top:10px;text-align:center;">~ml = estimated from feeding time for Direct BM</div>
   </div>
 
   <!-- STATE: pick type -->
@@ -514,8 +513,8 @@
       <strong id="durationLabel">0m</strong>
     </div>
 
-    <div class="field hidden" id="amountField">
-      <label>Amount (ml)</label>
+    <div class="field" id="amountField">
+      <label id="amountLabel">Amount (ml)</label>
       <div class="amount-row">
         <button class="stepper" id="amtMinus">−</button>
         <input type="number" id="amountInput" inputmode="numeric" placeholder="0" />
@@ -596,8 +595,8 @@
         <input type="datetime-local" id="manualEnd" step="300" />
       </div>
     </div>
-    <div class="field hidden" id="manualAmountField">
-      <label>Amount (ml)</label>
+    <div class="field" id="manualAmountField">
+      <label id="manualAmountLabel">Amount (ml)</label>
       <input type="number" id="manualAmount" inputmode="numeric" placeholder="0" />
     </div>
     <div class="field">
@@ -659,6 +658,7 @@
   const durationLabel = document.getElementById('durationLabel');
 
   const amountField = document.getElementById('amountField');
+  const amountLabel = document.getElementById('amountLabel');
   const amountInput = document.getElementById('amountInput');
   const notesInput = document.getElementById('notesInput');
 
@@ -673,6 +673,7 @@
   const manualStart = document.getElementById('manualStart');
   const manualEnd = document.getElementById('manualEnd');
   const manualAmountField = document.getElementById('manualAmountField');
+  const manualAmountLabel = document.getElementById('manualAmountLabel');
   const manualAmount = document.getElementById('manualAmount');
   const manualNotes = document.getElementById('manualNotes');
 
@@ -680,15 +681,8 @@
   const TYPE_EMOJI = { direct: '🤱', expressed: '🍼', formula: '🥛' };
   const FUSS_EMOJI = { 1:'😌', 2:'🙂', 3:'😐', 4:'😣', 5:'😭' };
 
-  // Rough estimate for direct breastfeeds with no measured amount.
-  // Based on published milk-transfer studies averaging ~10-11 ml/minute
-  // during active nursing (e.g. mean 117ml over ~10.5 min sessions).
-  // Individual transfer varies a lot (studies show 3-4x range between
-  // feeds/infants), so this is a ballpark for trend-spotting only —
-  // not a substitute for weight checks if you have real supply concerns.
-  const ML_PER_MIN_ESTIMATE = 10;
-  function estimateDirectAmount(durationMin){
-    return Math.round(durationMin * ML_PER_MIN_ESTIMATE);
+  function amountLabelFor(type){
+    return type === 'direct' ? 'Amount (ml) — optional' : 'Amount (ml)';
   }
 
   const todayTotalMlEl = document.getElementById('todayTotalMl');
@@ -715,10 +709,6 @@
     const m = String(Math.floor(totalSec/60)).padStart(2,'0');
     const s = String(totalSec%60).padStart(2,'0');
     return `${m}:${s}`;
-  }
-
-  function showsAmount(type){
-    return type === 'expressed' || type === 'formula';
   }
 
   // ---- Type picker (main flow) ----
@@ -750,7 +740,7 @@
     const durMs = window._endTime.getTime() - startTime.getTime();
     const durMin = Math.max(1, Math.round(durMs/60000));
     durationLabel.textContent = `${durMin}m`;
-    amountField.classList.toggle('hidden', !showsAmount(selectedType));
+    amountLabel.textContent = amountLabelFor(selectedType);
     pendingFussiness = null;
     document.querySelectorAll('#detailsCard .fuss-btn').forEach(b=>b.classList.remove('selected'));
     amountInput.value = '';
@@ -787,13 +777,7 @@
 
   saveBtn.addEventListener('click', async ()=>{
     const endTime = window._endTime || new Date();
-    const durationMin = Math.max(1, (endTime.getTime()-startTime.getTime())/60000);
-    let amount = showsAmount(selectedType) ? (parseInt(amountInput.value,10) || null) : null;
-    let isEstimated = false;
-    if(selectedType === 'direct' && amount === null){
-      amount = estimateDirectAmount(durationMin);
-      isEstimated = true;
-    }
+    const amount = parseInt(amountInput.value,10) || null;
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving…';
     try{
@@ -803,7 +787,7 @@
         endTime: Timestamp.fromDate(endTime),
         durationSec: Math.max(1, Math.round((endTime.getTime()-startTime.getTime())/1000)),
         amountMl: amount,
-        isEstimated: isEstimated,
+        isEstimated: false,
         fussiness: pendingFussiness,
         notes: notesInput.value.trim() || null,
         createdAt: Timestamp.now()
@@ -827,7 +811,7 @@
     manualFussiness = null;
     document.querySelectorAll('#manualTypeGrid .type-btn').forEach(b=>b.classList.remove('selected'));
     document.querySelectorAll('#manualFussGrid .fuss-btn').forEach(b=>b.classList.remove('selected'));
-    manualAmountField.classList.add('hidden');
+    manualAmountLabel.textContent = 'Amount (ml)';
     manualAmount.value = '';
     manualNotes.value = '';
     const localNow = toLocalDatetimeValue(new Date());
@@ -849,7 +833,7 @@
       b.classList.toggle('selected', b.dataset.type === f.type);
     });
 
-    manualAmountField.classList.toggle('hidden', !showsAmount(f.type));
+    manualAmountLabel.textContent = amountLabelFor(f.type);
     manualAmount.value = f.amountMl != null ? f.amountMl : '';
 
     manualFussiness = f.fussiness || null;
@@ -883,7 +867,7 @@
       document.querySelectorAll('#manualTypeGrid .type-btn').forEach(b=>b.classList.remove('selected'));
       btn.classList.add('selected');
       manualSelectedType = btn.dataset.type;
-      manualAmountField.classList.toggle('hidden', !showsAmount(manualSelectedType));
+      manualAmountLabel.textContent = amountLabelFor(manualSelectedType);
     });
   });
 
@@ -900,13 +884,7 @@
     const start = new Date(manualStart.value);
     const end = new Date(manualEnd.value);
     if(isNaN(start) || isNaN(end) || end < start){ alert('Check the start/end times'); return; }
-    const durationMin = Math.max(1, (end.getTime()-start.getTime())/60000);
-    let amount = showsAmount(manualSelectedType) ? (parseInt(manualAmount.value,10) || null) : null;
-    let isEstimated = false;
-    if(manualSelectedType === 'direct' && amount === null){
-      amount = estimateDirectAmount(durationMin);
-      isEstimated = true;
-    }
+    const amount = parseInt(manualAmount.value,10) || null;
     const isEditing = !!editingFeedId;
     const fields = {
       type: manualSelectedType,
@@ -914,7 +892,7 @@
       endTime: Timestamp.fromDate(end),
       durationSec: Math.max(1, Math.round((end.getTime()-start.getTime())/1000)),
       amountMl: amount,
-      isEstimated: isEstimated,
+      isEstimated: false,
       fussiness: manualFussiness,
       notes: manualNotes.value.trim() || null
     };
