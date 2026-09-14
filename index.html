@@ -7,9 +7,9 @@
 
 <!-- PWA / home screen -->
 <link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#1E2330" />
+<meta name="theme-color" content="#FFF8EF" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Feed Log" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" href="icon-192.png" />
@@ -19,105 +19,11 @@
 
 <style>
   :root{
-    --bg:#1E2330;
-    --surface:#262B3A;
-    --surface-raised:#2E3444;
-    --border:#363D4F;
-    --text:#EDEAE3;
-    --text-muted:#8D95AC;
-    --gold:#D9A75C;
-    --gold-dim:#8C7248;
-    --rose:#C98B7D;
-    --teal:#6FA8A0;
-    --danger:#C97B7B;
-    --radius-lg:20px;
-    --radius-md:14px;
-    --radius-sm:10px;
-  }
-
-  /* ---- Tabs ---- */
-  .tabbar{
-    display:flex;
-    gap:8px;
-    margin-bottom:18px;
-    background:var(--surface);
-    border:1px solid var(--border);
-    border-radius:var(--radius-md);
-    padding:4px;
-  }
-  .tabbar button{
-    flex:1;
-    border:none;
-    background:none;
-    color:var(--text-muted);
-    font-family:'Inter';
-    font-weight:600;
-    font-size:14px;
-    padding:10px 0;
-    border-radius:10px;
-    cursor:pointer;
-  }
-  .tabbar button.active{
-    background:var(--surface-raised);
-    color:var(--text);
-  }
-
-  /* ---- Insights ---- */
-  .seg-group{
-    display:flex;
-    gap:6px;
-    overflow-x:auto;
-    margin-bottom:14px;
-    -ms-overflow-style:none;
-    scrollbar-width:none;
-  }
-  .seg-group::-webkit-scrollbar{ display:none; }
-  .seg-btn{
-    flex:0 0 auto;
-    background:var(--surface-raised);
-    border:1.5px solid var(--border);
-    border-radius:999px;
-    color:var(--text-muted);
-    font-family:'Inter';
-    font-size:12.5px;
-    font-weight:600;
-    padding:8px 14px;
-    cursor:pointer;
-    white-space:nowrap;
-  }
-  .seg-btn.selected{
-    border-color:var(--gold);
-    color:var(--text);
-    background:rgba(217,167,92,0.12);
-  }
-  .chart-wrap{
-    position:relative;
-    height:240px;
-    margin-top:6px;
-  }
-  .insight-summary{
-    display:flex;
-    justify-content:space-between;
-    gap:10px;
-    margin-bottom:16px;
-  }
-  .insight-stat{
-    flex:1;
-    background:var(--surface-raised);
-    border:1px solid var(--border);
-    border-radius:var(--radius-sm);
-    padding:12px;
-    text-align:center;
-  }
-  .insight-stat .num{
-    font-family:'Quicksand';
-    font-size:20px;
-    font-weight:700;
-  }
-  .insight-stat .lbl{
-    font-size:11px;
-    color:var(--text-muted);
-    margin-top:2px;
+    --bg:#FFF8EF; --surface:#FFFFFF; --surface-raised:#FFEEDC; --border:#F2DDBE;
+    --text:#3A2E28; --text-muted:#8A7362; --gold:#E8871A; --gold-dim:#F5CE95;
+    --rose:#FF7597; --teal:#1FAF9E; --danger:#FF5A5A;
+    --radius-lg:20px; --radius-md:14px; --radius-sm:10px;
+    --shadow-card:0 1px 3px rgba(58,46,40,0.07);
   }
 
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -132,38 +38,15 @@
     overscroll-behavior-y:contain;
   }
 
-  body{
-    padding-bottom:env(safe-area-inset-bottom);
-  }
+  body{ padding-bottom:env(safe-area-inset-bottom); }
 
-  h1,h2,.display{
-    font-family:'Quicksand',system-ui,sans-serif;
-  }
+  h1,h2,.display{ font-family:'Quicksand',system-ui,sans-serif; }
 
-  .app{
-    max-width:480px;
-    margin:0 auto;
-    padding:24px 18px 40px;
-  }
+  .app{ max-width:480px; margin:0 auto; padding:24px 18px 40px; }
 
-  header{
-    display:flex;
-    align-items:baseline;
-    justify-content:space-between;
-    margin-bottom:22px;
-  }
-
-  header h1{
-    font-size:22px;
-    font-weight:700;
-    margin:0;
-    letter-spacing:0.2px;
-  }
-
-  header .subtitle{
-    font-size:13px;
-    color:var(--text-muted);
-  }
+  header{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:22px; }
+  header h1{ font-size:22px; font-weight:700; margin:0; letter-spacing:0.2px; }
+  header .subtitle{ font-size:13px; color:var(--text-muted); }
 
   .card{
     background:var(--surface);
@@ -171,293 +54,155 @@
     border-radius:var(--radius-lg);
     padding:20px;
     margin-bottom:16px;
-  }
-
-  /* ---- Feed type picker ---- */
-  .type-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr 1fr;
-    gap:10px;
-  }
-
-  .type-btn{
-    background:var(--surface-raised);
-    border:1.5px solid var(--border);
-    border-radius:var(--radius-md);
-    color:var(--text);
-    padding:16px 8px;
-    font-family:'Inter';
-    font-size:13px;
-    font-weight:600;
-    text-align:center;
-    line-height:1.3;
-    cursor:pointer;
-    transition:border-color .15s ease, background .15s ease;
-  }
-
-  .type-btn .emoji{
-    display:block;
-    font-size:22px;
-    margin-bottom:6px;
-  }
-
-  .type-btn.selected{
-    border-color:var(--gold);
-    background:rgba(217,167,92,0.12);
-  }
-
-  /* ---- Big action button ---- */
-  .btn-primary{
-    width:100%;
-    padding:18px;
-    border:none;
-    border-radius:var(--radius-md);
-    background:var(--gold);
-    color:#1E2330;
-    font-family:'Quicksand';
-    font-weight:700;
-    font-size:17px;
-    cursor:pointer;
-    transition:opacity .15s ease, transform .1s ease;
-  }
-  .btn-primary:active{ transform:scale(0.98); }
-  .btn-primary:disabled{
-    background:var(--gold-dim);
-    color:#5C5342;
-    cursor:not-allowed;
-  }
-
-  .btn-stop{
-    background:var(--danger);
-  }
-
-  .btn-secondary{
-    width:100%;
-    padding:14px;
-    border:1.5px solid var(--border);
-    border-radius:var(--radius-md);
-    background:transparent;
-    color:var(--text-muted);
-    font-family:'Inter';
-    font-weight:600;
-    font-size:14px;
-    cursor:pointer;
-    margin-top:10px;
-  }
-
-  .link-btn{
-    background:none;
-    border:none;
-    color:var(--text-muted);
-    font-size:13px;
-    text-decoration:underline;
-    text-underline-offset:3px;
-    cursor:pointer;
-    padding:8px 0;
-  }
-
-  /* ---- Timer ---- */
-  .timer-display{
-    text-align:center;
-    padding:22px 0 26px;
-  }
-  .timer-display .elapsed{
-    font-family:'Quicksand';
-    font-size:52px;
-    font-weight:700;
-    letter-spacing:1px;
-    font-variant-numeric:tabular-nums;
-  }
-  .timer-display .type-tag{
-    display:inline-block;
-    margin-top:8px;
-    font-size:13px;
-    color:var(--text-muted);
-  }
-
-  /* ---- Detail form (after stop) ---- */
-  .field{
-    margin-bottom:18px;
-  }
-  .field label{
-    display:block;
-    font-size:13px;
-    font-weight:600;
-    color:var(--text-muted);
-    margin-bottom:8px;
-  }
-
-  .field input[type="number"], .field input[type="text"], .field textarea, .field input[type="datetime-local"]{
-    width:100%;
-    background:var(--surface-raised);
-    border:1.5px solid var(--border);
-    border-radius:var(--radius-sm);
-    color:var(--text);
-    font-family:'Inter';
-    font-size:16px;
-    padding:12px 14px;
-  }
-  .field textarea{ resize:none; min-height:44px; }
-
-  .amount-row{
-    display:flex;
-    align-items:center;
-    gap:10px;
-  }
-  .amount-row input{ flex:1; text-align:center; }
-  .stepper{
-    width:44px;
-    height:44px;
-    border-radius:var(--radius-sm);
-    border:1.5px solid var(--border);
-    background:var(--surface-raised);
-    color:var(--text);
-    font-size:20px;
-    cursor:pointer;
-  }
-
-  .fuss-grid{
-    display:grid;
-    grid-template-columns:repeat(5,1fr);
-    gap:8px;
-  }
-  .fuss-btn{
-    background:var(--surface-raised);
-    border:1.5px solid var(--border);
-    border-radius:var(--radius-sm);
-    padding:10px 2px;
-    font-size:22px;
-    cursor:pointer;
-  }
-  .fuss-btn.selected{
-    border-color:var(--rose);
-    background:rgba(201,139,125,0.15);
-  }
-
-  .duration-row{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    font-size:14px;
-    color:var(--text-muted);
-    margin-bottom:18px;
-  }
-  .duration-row strong{
-    color:var(--text);
-    font-family:'Quicksand';
-    font-size:17px;
-  }
-
-  /* ---- Log list ---- */
-  .log-heading{
-    font-size:13px;
-    font-weight:600;
-    color:var(--text-muted);
-    margin:26px 0 10px 4px;
-    text-transform:none;
-  }
-
-  .log-item{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    padding:12px 4px;
-    border-bottom:1px solid var(--border);
-  }
-  .log-item:last-child{ border-bottom:none; }
-
-  .log-dot{
-    width:36px;
-    height:36px;
-    border-radius:50%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:16px;
-    flex-shrink:0;
-  }
-  .log-dot.direct{ background:rgba(111,168,160,0.18); }
-  .log-dot.expressed{ background:rgba(217,167,92,0.18); }
-  .log-dot.formula{ background:rgba(201,139,125,0.18); }
-
-  .log-main{ flex:1; min-width:0; }
-  .log-main .top-line{
-    font-size:14px;
-    font-weight:600;
-  }
-  .log-main .sub-line{
-    font-size:12.5px;
-    color:var(--text-muted);
-    margin-top:2px;
-  }
-
-  .log-actions{
-    display:flex;
-    align-items:center;
-    gap:2px;
-    flex-shrink:0;
-  }
-
-  .log-edit, .log-delete{
-    background:none;
-    border:none;
-    color:var(--text-muted);
-    font-size:16px;
-    cursor:pointer;
-    padding:6px;
-    flex-shrink:0;
-  }
-  .log-delete{ font-size:18px; }
-
-  .empty-state{
-    text-align:center;
-    color:var(--text-muted);
-    font-size:13.5px;
-    padding:30px 10px;
-  }
-
-  .status-line{
-    text-align:center;
-    font-size:12.5px;
-    color:var(--text-muted);
-    margin-top:4px;
+    box-shadow:var(--shadow-card);
   }
 
   .hidden{ display:none !important; }
 
-  .modal-overlay{
-    position:fixed;
-    inset:0;
-    background:rgba(10,12,18,0.6);
-    display:flex;
-    align-items:flex-end;
-    justify-content:center;
-    z-index:50;
+  /* ---- Tabs ---- */
+  .tabbar{
+    display:flex; gap:8px; margin-bottom:18px;
+    background:var(--surface-raised); border:1px solid var(--border);
+    border-radius:var(--radius-md); padding:4px;
   }
-  .modal-sheet{
-    background:var(--surface);
-    border-radius:20px 20px 0 0;
-    width:100%;
-    max-width:480px;
-    padding:22px 18px calc(22px + env(safe-area-inset-bottom));
-    border-top:1px solid var(--border);
+  .tabbar button{
+    flex:1; border:none; background:none; color:var(--text-muted);
+    font-family:'Inter'; font-weight:600; font-size:14px;
+    padding:10px 0; border-radius:10px; cursor:pointer;
   }
-  .modal-sheet h2{
-    font-size:17px;
-    margin:0 0 16px;
-  }
-  .modal-row{
-    display:flex;
-    flex-direction:column;
-    gap:0;
-  }
-  .modal-row .field{ flex:1; }
+  .tabbar button.active{ background:var(--surface); color:var(--text); }
 
-  /* datetime-local inputs render tightly on iOS Safari — give them room */
-  input[type="datetime-local"]{
-    min-height:44px;
-    font-size:16px; /* prevents iOS auto-zoom on focus */
+  /* ---- Scrollable pill groups (Insights only) ---- */
+  .seg-group{
+    display:flex; gap:6px; overflow-x:auto; margin-bottom:14px;
+    -ms-overflow-style:none; scrollbar-width:none;
   }
+  .seg-group::-webkit-scrollbar{ display:none; }
+  .seg-btn{
+    flex:0 0 auto;
+    background:var(--surface-raised); border:1.5px solid var(--border);
+    border-radius:999px; color:var(--text-muted);
+    font-family:'Inter'; font-size:12.5px; font-weight:600;
+    padding:8px 14px; cursor:pointer; white-space:nowrap;
+  }
+  .seg-btn.selected{ border-color:var(--gold); color:var(--text); background:rgba(232,135,26,0.12); }
+
+  .chart-wrap{ position:relative; height:240px; margin-top:6px; }
+  .insight-summary{ display:flex; justify-content:space-between; gap:10px; }
+  .insight-summary + .insight-summary{ margin-top:10px; }
+  .insight-stat{
+    flex:1; background:var(--surface-raised); border:1px solid var(--border);
+    border-radius:var(--radius-sm); padding:11px 6px; text-align:center;
+  }
+  .insight-stat .num{ font-family:'Quicksand'; font-size:19px; font-weight:700; }
+  .insight-stat .lbl{ font-size:10.5px; color:var(--text-muted); margin-top:2px; line-height:1.3; }
+
+  /* ---- Feed type picker ---- */
+  .type-grid{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+  .type-btn{
+    background:var(--surface-raised); border:1.5px solid var(--border);
+    border-radius:var(--radius-md); color:var(--text);
+    padding:16px 8px; font-family:'Inter'; font-size:13px; font-weight:600;
+    text-align:center; line-height:1.3; cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .type-btn .emoji{ display:block; font-size:22px; margin-bottom:6px; }
+  .type-btn.selected{ border-color:var(--gold); background:rgba(232,135,26,0.12); }
+
+  /* ---- Now / past-feed toggle ---- */
+  .time-toggle{ display:flex; gap:8px; }
+  .time-toggle button{
+    flex:1; background:var(--surface-raised); border:1.5px solid var(--border);
+    border-radius:999px; color:var(--text-muted);
+    font-family:'Inter'; font-size:12.5px; font-weight:600;
+    padding:9px 8px; cursor:pointer;
+  }
+  .time-toggle button.selected{ border-color:var(--gold); color:var(--text); background:rgba(232,135,26,0.12); }
+  .now-caption{ text-align:center; font-size:12.5px; color:var(--text-muted); margin-top:10px; }
+  .now-caption b{ color:var(--text); font-weight:600; }
+
+  /* ---- Wheel picker ---- */
+  .picker-label{
+    font-size:12.5px; font-weight:600; color:var(--text-muted); text-align:center;
+    margin-bottom:8px; text-transform:uppercase; letter-spacing:0.03em;
+  }
+  .wheel-row{ display:flex; gap:8px; justify-content:center; }
+  .wheel-wrap{ position:relative; height:180px; flex:1; max-width:120px; }
+  .wheel-wrap.wide{ max-width:220px; }
+  .wheel{ height:180px; overflow-y:scroll; scroll-snap-type:y mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+  .wheel::-webkit-scrollbar{ display:none; }
+  .wheel-inner{ padding:72px 0; }
+  .wheel-item{
+    height:36px; display:flex; align-items:center; justify-content:center; gap:3px; scroll-snap-align:center;
+    font-family:'Quicksand'; font-weight:600; color:var(--text-muted); font-size:16px; opacity:0.4; transform:scale(0.85);
+    transition:opacity .12s ease, transform .12s ease, color .12s ease, font-size .12s ease;
+  }
+  .wheel-item .unit{ font-family:'Inter'; font-size:11px; font-weight:500; color:var(--text-muted); }
+  .wheel-item.center{ color:var(--gold); font-weight:700; font-size:23px; opacity:1; transform:scale(1); }
+  .wheel-highlight{
+    position:absolute; left:0; right:0; top:72px; height:36px;
+    border-top:1.5px solid var(--border); border-bottom:1.5px solid var(--border);
+    pointer-events:none; background:rgba(232,135,26,0.06); border-radius:8px;
+  }
+  .wheel-fade-top, .wheel-fade-bottom{ position:absolute; left:0; right:0; height:56px; pointer-events:none; z-index:2; }
+  .wheel-fade-top{ top:0; background:linear-gradient(to bottom, var(--surface), rgba(255,255,255,0)); }
+  .wheel-fade-bottom{ bottom:0; background:linear-gradient(to top, var(--surface), rgba(255,255,255,0)); }
+
+  /* ---- Buttons ---- */
+  .btn-primary{
+    width:100%; padding:18px; border:none; border-radius:var(--radius-md);
+    background:var(--gold); color:var(--text);
+    font-family:'Quicksand'; font-weight:700; font-size:17px; cursor:pointer;
+    transition:opacity .15s ease, transform .1s ease;
+  }
+  .btn-primary:active{ transform:scale(0.98); }
+  .btn-primary:disabled{ background:var(--gold-dim); color:#B08A50; cursor:not-allowed; }
+
+  .link-btn{
+    background:none; border:none; color:var(--text-muted); font-size:13px;
+    text-decoration:underline; text-underline-offset:3px; cursor:pointer;
+    padding:8px 0; display:block; width:100%; text-align:center;
+  }
+
+  /* ---- Fussiness / notes ---- */
+  .fuss-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+  .fuss-btn{
+    background:var(--surface-raised); border:1.5px solid var(--border);
+    border-radius:var(--radius-sm); padding:10px 2px; font-size:22px; cursor:pointer;
+  }
+  .fuss-btn.selected{ border-color:var(--rose); background:rgba(255,117,151,0.15); }
+
+  .field{ margin-bottom:0; }
+  .field label{ display:block; font-size:13px; font-weight:600; color:var(--text-muted); margin-bottom:8px; }
+  .field textarea{
+    width:100%; background:var(--surface-raised); border:1.5px solid var(--border);
+    border-radius:var(--radius-sm); color:var(--text); font-family:'Inter'; font-size:16px;
+    padding:12px 14px; resize:none; min-height:44px;
+  }
+
+  /* ---- Log list ---- */
+  .log-heading{ font-size:13px; font-weight:600; color:var(--text-muted); margin:26px 0 10px 4px; }
+  .log-item{ display:flex; align-items:center; gap:12px; padding:12px 4px; border-bottom:1px solid var(--border); }
+  .log-item:last-child{ border-bottom:none; }
+  .log-dot{
+    width:36px; height:36px; border-radius:50%; display:flex; align-items:center;
+    justify-content:center; font-size:16px; flex-shrink:0;
+  }
+  .log-dot.direct{ background:rgba(31,175,158,0.16); }
+  .log-dot.expressed{ background:rgba(232,135,26,0.16); }
+  .log-dot.formula{ background:rgba(255,117,151,0.16); }
+  .log-main{ flex:1; min-width:0; }
+  .log-main .top-line{ font-size:14px; font-weight:600; }
+  .log-main .sub-line{ font-size:12.5px; color:var(--text-muted); margin-top:2px; }
+  .log-actions{ display:flex; align-items:center; gap:2px; flex-shrink:0; }
+  .log-edit, .log-delete{
+    background:none; border:none; color:var(--text-muted); font-size:16px;
+    cursor:pointer; padding:6px; flex-shrink:0;
+  }
+  .log-delete{ font-size:18px; }
+
+  .empty-state{ text-align:center; color:var(--text-muted); font-size:13.5px; padding:30px 10px; }
+  .status-line{ text-align:center; font-size:12.5px; color:var(--text-muted); margin-top:4px; }
 </style>
 </head>
 <body>
@@ -479,52 +224,73 @@
 
   <!-- Today's summary -->
   <div class="card" id="todaySummaryCard">
-    <div class="insight-summary" style="margin-bottom:0;">
+    <div class="insight-summary">
       <div class="insight-stat"><div class="num" id="todayTotalMl">–</div><div class="lbl">total ml today</div></div>
-      <div class="insight-stat"><div class="num" id="todayAvgMl">–</div><div class="lbl">avg ml / feed</div></div>
-      <div class="insight-stat"><div class="num" id="todayFeedCount">–</div><div class="lbl">feeds today</div></div>
+      <div class="insight-stat"><div class="num" id="todayAvgMl">–</div><div class="lbl">avg ml / bottle</div></div>
+      <div class="insight-stat"><div class="num" id="todayBottleCount">0</div><div class="lbl">bottle feeds</div></div>
+    </div>
+    <div class="insight-summary">
+      <div class="insight-stat"><div class="num" id="todayDirectSessions">0</div><div class="lbl">direct BM sessions</div></div>
+      <div class="insight-stat"><div class="num" id="todayDirectMinutes">–</div><div class="lbl">min nursed today</div></div>
     </div>
   </div>
 
-  <!-- STATE: pick type -->
-  <div class="card" id="pickTypeCard">
+  <!-- Pick a feed type -->
+  <div class="card" id="typeCard">
     <div class="type-grid">
       <button class="type-btn" data-type="direct"><span class="emoji">🤱</span>Direct BM</button>
       <button class="type-btn" data-type="expressed"><span class="emoji">🍼</span>Expressed BM</button>
       <button class="type-btn" data-type="formula"><span class="emoji">🥛</span>Formula</button>
     </div>
-    <button class="btn-primary" id="startBtn" style="margin-top:16px;" disabled>Start feed</button>
-    <button class="link-btn" id="manualEntryLink" style="display:block;text-align:center;margin:10px auto 0;">Log a past feed instead</button>
   </div>
 
-  <!-- STATE: running timer -->
-  <div class="card hidden" id="runningCard">
-    <div class="timer-display">
-      <div class="elapsed" id="elapsedTime">00:00</div>
-      <div class="type-tag" id="runningTypeTag"></div>
-    </div>
-    <button class="btn-primary btn-stop" id="stopBtn">Stop feed</button>
-  </div>
-
-  <!-- STATE: details after stop -->
-  <div class="card hidden" id="detailsCard">
-    <div class="duration-row">
-      <span>Duration</span>
-      <strong id="durationLabel">0m</strong>
-    </div>
-
-    <div class="field" id="amountField">
-      <label id="amountLabel">Amount (ml)</label>
-      <div class="amount-row">
-        <button class="stepper" id="amtMinus">−</button>
-        <input type="number" id="amountInput" inputmode="numeric" placeholder="0" />
-        <button class="stepper" id="amtPlus">+</button>
+  <!-- Amount (bottle) or duration (direct) wheel -->
+  <div class="card hidden" id="amountCard">
+    <div class="picker-label" id="amountLabel">Amount</div>
+    <div class="wheel-row">
+      <div class="wheel-wrap wide">
+        <div class="wheel-fade-top"></div>
+        <div class="wheel-highlight"></div>
+        <div class="wheel-fade-bottom"></div>
+        <div class="wheel" id="amountWheel"></div>
       </div>
     </div>
+  </div>
 
-    <div class="field">
+  <!-- When it happened -->
+  <div class="card hidden" id="timeCard">
+    <div id="timeToggleRow">
+      <div class="time-toggle">
+        <button class="selected" id="nowBtn">🕐 Now</button>
+        <button id="pastBtn">Log a past feed</button>
+      </div>
+      <div class="now-caption" id="nowCaption"></div>
+    </div>
+
+    <div class="hidden" id="pastPickerWrap" style="margin-top:14px;">
+      <div class="picker-label">Time of feed</div>
+      <div class="wheel-row">
+        <div class="wheel-wrap">
+          <div class="wheel-fade-top"></div><div class="wheel-highlight"></div><div class="wheel-fade-bottom"></div>
+          <div class="wheel" id="hourWheel"></div>
+        </div>
+        <div class="wheel-wrap">
+          <div class="wheel-fade-top"></div><div class="wheel-highlight"></div><div class="wheel-fade-bottom"></div>
+          <div class="wheel" id="minWheel"></div>
+        </div>
+        <div class="wheel-wrap" style="max-width:76px;">
+          <div class="wheel-fade-top"></div><div class="wheel-highlight"></div><div class="wheel-fade-bottom"></div>
+          <div class="wheel" id="ampmWheel"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="link-btn hidden" id="detailsToggle">+ Add fussiness / notes</button>
+  <div class="card hidden" id="detailsCard">
+    <div class="field" style="margin-bottom:16px;">
       <label>Fussiness</label>
-      <div class="fuss-grid">
+      <div class="fuss-grid" id="fussGrid">
         <button class="fuss-btn" data-level="1">😌</button>
         <button class="fuss-btn" data-level="2">🙂</button>
         <button class="fuss-btn" data-level="3">😐</button>
@@ -532,15 +298,15 @@
         <button class="fuss-btn" data-level="5">😭</button>
       </div>
     </div>
-
     <div class="field">
       <label>Notes (optional)</label>
       <textarea id="notesInput" placeholder="Anything worth remembering…"></textarea>
     </div>
-
-    <button class="btn-primary" id="saveBtn">Save feed</button>
-    <button class="btn-secondary" id="discardBtn">Discard</button>
   </div>
+
+  <button class="btn-primary hidden" id="logBtn">Log feed</button>
+  <button class="link-btn hidden" id="cancelEditLink">Cancel</button>
+  <button class="link-btn hidden" id="deleteLink" style="color:var(--danger);">Delete this feed</button>
 
   <div class="log-heading">Recent feeds</div>
   <div class="card" style="padding:6px 14px;">
@@ -553,9 +319,10 @@
   <div id="insightsView" class="hidden">
 
     <div class="seg-group" id="metricGroup">
-      <button class="seg-btn selected" data-metric="amount">Amount (ml)</button>
+      <button class="seg-btn selected" data-metric="amount">🍼 Bottle Amount (ml)</button>
       <button class="seg-btn" data-metric="count">Feed count</button>
-      <button class="seg-btn" data-metric="duration">Avg duration (min)</button>
+      <button class="seg-btn" data-metric="duration">🤱 Breastfeed Duration (min)</button>
+      <button class="seg-btn" data-metric="directSessions">🤱 Breastfeed Sessions</button>
     </div>
 
     <div class="seg-group" id="granGroup">
@@ -574,49 +341,6 @@
 
   </div><!-- /insightsView -->
 
-</div>
-
-<!-- Manual past-entry modal -->
-<div class="modal-overlay hidden" id="manualModal">
-  <div class="modal-sheet">
-    <h2 id="manualModalTitle">Log a past feed</h2>
-    <div class="type-grid" id="manualTypeGrid" style="margin-bottom:16px;">
-      <button class="type-btn" data-type="direct"><span class="emoji">🤱</span>Direct BM</button>
-      <button class="type-btn" data-type="expressed"><span class="emoji">🍼</span>Expressed BM</button>
-      <button class="type-btn" data-type="formula"><span class="emoji">🥛</span>Formula</button>
-    </div>
-    <div class="modal-row">
-      <div class="field">
-        <label>Start</label>
-        <input type="datetime-local" id="manualStart" step="300" />
-      </div>
-      <div class="field">
-        <label>End</label>
-        <input type="datetime-local" id="manualEnd" step="300" />
-      </div>
-    </div>
-    <div class="field" id="manualAmountField">
-      <label id="manualAmountLabel">Amount (ml)</label>
-      <input type="number" id="manualAmount" inputmode="numeric" placeholder="0" />
-    </div>
-    <div class="field">
-      <label>Fussiness</label>
-      <div class="fuss-grid" id="manualFussGrid">
-        <button class="fuss-btn" data-level="1">😌</button>
-        <button class="fuss-btn" data-level="2">🙂</button>
-        <button class="fuss-btn" data-level="3">😐</button>
-        <button class="fuss-btn" data-level="4">😣</button>
-        <button class="fuss-btn" data-level="5">😭</button>
-      </div>
-    </div>
-    <div class="field">
-      <label>Notes (optional)</label>
-      <textarea id="manualNotes" placeholder="Anything worth remembering…"></textarea>
-    </div>
-    <button class="btn-primary" id="manualSaveBtn">Save feed</button>
-    <button class="btn-secondary" id="manualCancelBtn">Cancel</button>
-    <button class="link-btn hidden" id="manualDeleteBtn" style="display:block;text-align:center;margin:6px auto 0;color:var(--danger);">Delete this feed</button>
-  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
@@ -641,323 +365,305 @@
   const db = getFirestore(app);
   const feedsCol = collection(db, "feeds");
 
+  const TYPE_LABELS = { direct: 'Direct BM', expressed: 'Expressed BM', formula: 'Formula' };
+  const TYPE_EMOJI  = { direct: '🤱', expressed: '🍼', formula: '🥛' };
+  const FUSS_EMOJI  = { 1:'😌', 2:'🙂', 3:'😐', 4:'😣', 5:'😭' };
+
+  function isMinutesType(t){ return t === 'direct'; }
+
+  // Data model note: the Firestore field is still called `startTime` (kept for
+  // compatibility with any feeds already logged under the old timer-based flow —
+  // it's just "when this feed happened" now, a single point in time rather than
+  // a timer start). Old docs may carry durationSec instead of durationMin; both
+  // are read below so nothing historical goes blank.
+  function feedTime(f){ return f.startTime.toDate(); }
+  function feedAmount(f){ return !isMinutesType(f.type) ? (f.amountMl ?? null) : null; }
+  function feedMinutes(f){
+    if (!isMinutesType(f.type)) return null;
+    if (f.durationMin != null) return f.durationMin;
+    if (f.durationSec != null) return Math.round(f.durationSec / 60);
+    return null;
+  }
+
   // ---- Elements ----
   const statusText = document.getElementById('statusText');
 
-  const pickTypeCard = document.getElementById('pickTypeCard');
-  const runningCard = document.getElementById('runningCard');
-  const detailsCard = document.getElementById('detailsCard');
-
-  const startBtn = document.getElementById('startBtn');
-  const stopBtn = document.getElementById('stopBtn');
-  const saveBtn = document.getElementById('saveBtn');
-  const discardBtn = document.getElementById('discardBtn');
-
-  const elapsedTimeEl = document.getElementById('elapsedTime');
-  const runningTypeTag = document.getElementById('runningTypeTag');
-  const durationLabel = document.getElementById('durationLabel');
-
-  const amountField = document.getElementById('amountField');
+  const amountCard = document.getElementById('amountCard');
   const amountLabel = document.getElementById('amountLabel');
-  const amountInput = document.getElementById('amountInput');
+  const amountWheel = document.getElementById('amountWheel');
+  const timeCard = document.getElementById('timeCard');
+  const timeToggleRow = document.getElementById('timeToggleRow');
+  const nowBtn = document.getElementById('nowBtn');
+  const pastBtn = document.getElementById('pastBtn');
+  const nowCaption = document.getElementById('nowCaption');
+  const pastPickerWrap = document.getElementById('pastPickerWrap');
+  const detailsToggle = document.getElementById('detailsToggle');
+  const detailsCard = document.getElementById('detailsCard');
   const notesInput = document.getElementById('notesInput');
-
+  const logBtn = document.getElementById('logBtn');
+  const cancelEditLink = document.getElementById('cancelEditLink');
+  const deleteLink = document.getElementById('deleteLink');
   const logList = document.getElementById('logList');
-
-  const manualEntryLink = document.getElementById('manualEntryLink');
-  const manualModal = document.getElementById('manualModal');
-  const manualModalTitle = document.getElementById('manualModalTitle');
-  const manualCancelBtn = document.getElementById('manualCancelBtn');
-  const manualSaveBtn = document.getElementById('manualSaveBtn');
-  const manualDeleteBtn = document.getElementById('manualDeleteBtn');
-  const manualStart = document.getElementById('manualStart');
-  const manualEnd = document.getElementById('manualEnd');
-  const manualAmountField = document.getElementById('manualAmountField');
-  const manualAmountLabel = document.getElementById('manualAmountLabel');
-  const manualAmount = document.getElementById('manualAmount');
-  const manualNotes = document.getElementById('manualNotes');
-
-  const TYPE_LABELS = { direct: 'Direct BM', expressed: 'Expressed BM', formula: 'Formula' };
-  const TYPE_EMOJI = { direct: '🤱', expressed: '🍼', formula: '🥛' };
-  const FUSS_EMOJI = { 1:'😌', 2:'🙂', 3:'😐', 4:'😣', 5:'😭' };
-
-  function amountLabelFor(type){
-    return type === 'direct' ? 'Amount (ml) — optional' : 'Amount (ml)';
-  }
 
   const todayTotalMlEl = document.getElementById('todayTotalMl');
   const todayAvgMlEl = document.getElementById('todayAvgMl');
-  const todayFeedCountEl = document.getElementById('todayFeedCount');
+  const todayBottleCountEl = document.getElementById('todayBottleCount');
+  const todayDirectSessionsEl = document.getElementById('todayDirectSessions');
+  const todayDirectMinutesEl = document.getElementById('todayDirectMinutes');
 
-  // ---- App state ----
-  let selectedType = null;
-  let startTime = null;
-  let timerInterval = null;
-  let pendingFussiness = null;
+  // ---- Wheel picker ----
+  function buildWheel(container, values, initialIndex, onChange){
+    const ITEM_H = 36;
+    container.innerHTML = '';
+    const inner = document.createElement('div');
+    inner.className = 'wheel-inner';
+    values.forEach(v=>{
+      const item = document.createElement('div');
+      item.className = 'wheel-item';
+      item.innerHTML = v.unit ? `${v.label}<span class="unit">${v.unit}</span>` : v.label;
+      inner.appendChild(item);
+    });
+    container.appendChild(inner);
+    const items = [...inner.children];
+    let current = initialIndex;
 
-  let manualSelectedType = null;
-  let manualFussiness = null;
-  let editingFeedId = null;
+    function paint(){ items.forEach((el,i)=> el.classList.toggle('center', i === current)); }
+    function scrollToIndex(i, smooth){ container.scrollTo({ top: i*ITEM_H, behavior: smooth ? 'smooth' : 'auto' }); }
+
+    let t;
+    container.addEventListener('scroll', ()=>{
+      const idx = Math.max(0, Math.min(values.length-1, Math.round(container.scrollTop/ITEM_H)));
+      if (idx !== current){ current = idx; paint(); }
+      clearTimeout(t);
+      t = setTimeout(()=>{
+        scrollToIndex(current, true);
+        onChange(values[current].value, current);
+      }, 100);
+    });
+
+    requestAnimationFrame(()=>{
+      scrollToIndex(initialIndex, false);
+      paint();
+      onChange(values[initialIndex].value, initialIndex);
+    });
+  }
+
+  const mlValues = Array.from({length:51}, (_,i)=>({ label:String(i*10), unit:'ml', value:i*10 }));
+  const minValues = Array.from({length:7}, (_,i)=>({ label:String(i*10), unit:'min', value:i*10 }));
+  const hourValues = Array.from({length:12}, (_,i)=>({ label:String(i+1), value:i+1 }));
+  const minuteValues = ['00','10','20','30','40','50'].map(m=>({ label:m, value:parseInt(m,10) }));
+  const ampmValues = [{label:'AM',value:'AM'},{label:'PM',value:'PM'}];
+
+  // ---- Form state ----
+  let state = { type:null, amount:90, minutes:10, useNow:true, hour:0, minute:0, ampm:'AM', fussiness:null };
+  let editingId = null;
   let feedsById = {};
 
-  function toLocalDatetimeValue(d){
-    return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  function fmtNowCaption(){
+    const now = new Date();
+    return `Logging as <b>Now</b> — ${now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}`;
+  }
+  nowCaption.innerHTML = fmtNowCaption();
+  setInterval(()=>{ if (state.useNow && !editingId) nowCaption.innerHTML = fmtNowCaption(); }, 15000);
+
+  function setType(type, initialAmount, initialMinutes){
+    document.querySelectorAll('#typeCard .type-btn').forEach(b=>b.classList.toggle('selected', b.dataset.type === type));
+    state.type = type;
+    amountLabel.textContent = isMinutesType(type) ? 'Duration' : 'Amount';
+    const values = isMinutesType(type) ? minValues : mlValues;
+    const wanted = isMinutesType(type) ? (initialMinutes ?? 10) : (initialAmount ?? 90);
+    const found = values.findIndex(v => v.value === wanted);
+    const initIdx = found === -1 ? (isMinutesType(type) ? 1 : 9) : found;
+    buildWheel(amountWheel, values, initIdx, (val)=>{ if (isMinutesType(type)) state.minutes = val; else state.amount = val; });
+
+    amountCard.classList.remove('hidden');
+    timeCard.classList.remove('hidden');
+    detailsToggle.classList.remove('hidden');
+    logBtn.classList.remove('hidden');
   }
 
-  function fmtElapsed(ms){
-    const totalSec = Math.floor(ms/1000);
-    const m = String(Math.floor(totalSec/60)).padStart(2,'0');
-    const s = String(totalSec%60).padStart(2,'0');
-    return `${m}:${s}`;
+  document.querySelectorAll('#typeCard .type-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> setType(btn.dataset.type));
+  });
+
+  function buildPastWheelsForTime(d){
+    let h12 = d.getHours() % 12; if (h12 === 0) h12 = 12;
+    const roundedMin = Math.round(d.getMinutes()/10) * 10 % 60;
+    buildWheel(document.getElementById('hourWheel'), hourValues, h12-1, v=> state.hour = v);
+    buildWheel(document.getElementById('minWheel'), minuteValues, minuteValues.findIndex(m=>m.value===roundedMin), v=> state.minute = v);
+    buildWheel(document.getElementById('ampmWheel'), ampmValues, d.getHours() >= 12 ? 1 : 0, v=> state.ampm = v);
   }
 
-  // ---- Type picker (main flow) ----
-  document.querySelectorAll('#pickTypeCard .type-btn').forEach(btn=>{
+  nowBtn.addEventListener('click', ()=>{
+    state.useNow = true;
+    nowBtn.classList.add('selected'); pastBtn.classList.remove('selected');
+    pastPickerWrap.classList.add('hidden');
+    nowCaption.classList.remove('hidden');
+    nowCaption.innerHTML = fmtNowCaption();
+  });
+  pastBtn.addEventListener('click', ()=>{
+    state.useNow = false;
+    pastBtn.classList.add('selected'); nowBtn.classList.remove('selected');
+    nowCaption.classList.add('hidden');
+    pastPickerWrap.classList.remove('hidden');
+    buildPastWheelsForTime(new Date());
+  });
+
+  detailsToggle.addEventListener('click', ()=>{
+    const show = detailsCard.classList.contains('hidden');
+    detailsCard.classList.toggle('hidden', !show);
+    detailsToggle.textContent = show ? '− Hide fussiness / notes' : '+ Add fussiness / notes';
+  });
+  document.querySelectorAll('#fussGrid .fuss-btn').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      document.querySelectorAll('#pickTypeCard .type-btn').forEach(b=>b.classList.remove('selected'));
+      document.querySelectorAll('#fussGrid .fuss-btn').forEach(b=>b.classList.remove('selected'));
       btn.classList.add('selected');
-      selectedType = btn.dataset.type;
-      startBtn.disabled = false;
+      state.fussiness = parseInt(btn.dataset.level, 10);
     });
   });
 
-  startBtn.addEventListener('click', ()=>{
-    startTime = new Date();
-    pickTypeCard.classList.add('hidden');
-    runningCard.classList.remove('hidden');
-    runningTypeTag.textContent = `${TYPE_EMOJI[selectedType]} ${TYPE_LABELS[selectedType]}`;
-    elapsedTimeEl.textContent = '00:00';
-    timerInterval = setInterval(()=>{
-      elapsedTimeEl.textContent = fmtElapsed(Date.now() - startTime.getTime());
-    }, 1000);
-  });
+  function closeForm(){
+    editingId = null;
+    logBtn.disabled = false;
+    logBtn.textContent = 'Log feed';
+    cancelEditLink.classList.add('hidden');
+    deleteLink.classList.add('hidden');
+    timeToggleRow.classList.remove('hidden');
 
-  stopBtn.addEventListener('click', ()=>{
-    clearInterval(timerInterval);
-    window._endTime = new Date();
-    runningCard.classList.add('hidden');
-    detailsCard.classList.remove('hidden');
-    const durMs = window._endTime.getTime() - startTime.getTime();
-    const durMin = Math.max(1, Math.round(durMs/60000));
-    durationLabel.textContent = `${durMin}m`;
-    amountLabel.textContent = amountLabelFor(selectedType);
-    pendingFussiness = null;
-    document.querySelectorAll('#detailsCard .fuss-btn').forEach(b=>b.classList.remove('selected'));
-    amountInput.value = '';
+    document.querySelectorAll('#typeCard .type-btn').forEach(b=>b.classList.remove('selected'));
+    document.querySelectorAll('#fussGrid .fuss-btn').forEach(b=>b.classList.remove('selected'));
     notesInput.value = '';
-  });
-
-  document.querySelectorAll('#detailsCard .fuss-btn').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      document.querySelectorAll('#detailsCard .fuss-btn').forEach(b=>b.classList.remove('selected'));
-      btn.classList.add('selected');
-      pendingFussiness = parseInt(btn.dataset.level, 10);
-    });
-  });
-
-  document.getElementById('amtMinus').addEventListener('click', ()=>{
-    amountInput.value = Math.max(0, (parseInt(amountInput.value,10)||0) - 10);
-  });
-  document.getElementById('amtPlus').addEventListener('click', ()=>{
-    amountInput.value = (parseInt(amountInput.value,10)||0) + 10;
-  });
-
-  function resetToPick(){
-    selectedType = null;
-    startTime = null;
-    pendingFussiness = null;
-    document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('selected'));
-    startBtn.disabled = true;
+    state = { type:null, amount:90, minutes:10, useNow:true, hour:0, minute:0, ampm:'AM', fussiness:null };
     detailsCard.classList.add('hidden');
-    runningCard.classList.add('hidden');
-    pickTypeCard.classList.remove('hidden');
+    detailsToggle.textContent = '+ Add fussiness / notes';
+    amountCard.classList.add('hidden');
+    timeCard.classList.add('hidden');
+    detailsToggle.classList.add('hidden');
+    logBtn.classList.add('hidden');
+    nowBtn.classList.add('selected'); pastBtn.classList.remove('selected');
+    pastPickerWrap.classList.add('hidden');
   }
 
-  discardBtn.addEventListener('click', resetToPick);
-
-  saveBtn.addEventListener('click', async ()=>{
-    const endTime = window._endTime || new Date();
-    const amount = parseInt(amountInput.value,10) || null;
-    saveBtn.disabled = true;
-    saveBtn.textContent = 'Saving…';
-    try{
-      await addDoc(feedsCol, {
-        type: selectedType,
-        startTime: Timestamp.fromDate(startTime),
-        endTime: Timestamp.fromDate(endTime),
-        durationSec: Math.max(1, Math.round((endTime.getTime()-startTime.getTime())/1000)),
-        amountMl: amount,
-        isEstimated: false,
-        fussiness: pendingFussiness,
-        notes: notesInput.value.trim() || null,
-        createdAt: Timestamp.now()
-      });
-    } catch(e){
-      alert('Could not save — check your connection and try again.');
-      console.error(e);
-    }
-    saveBtn.disabled = false;
-    saveBtn.textContent = 'Save feed';
-    resetToPick();
-  });
-
-  // ---- Manual past-entry flow (also reused for editing existing feeds) ----
-  function openManualModal(){
-    editingFeedId = null;
-    manualModalTitle.textContent = 'Log a past feed';
-    manualSaveBtn.textContent = 'Save feed';
-    manualDeleteBtn.classList.add('hidden');
-    manualSelectedType = null;
-    manualFussiness = null;
-    document.querySelectorAll('#manualTypeGrid .type-btn').forEach(b=>b.classList.remove('selected'));
-    document.querySelectorAll('#manualFussGrid .fuss-btn').forEach(b=>b.classList.remove('selected'));
-    manualAmountLabel.textContent = 'Amount (ml)';
-    manualAmount.value = '';
-    manualNotes.value = '';
-    const localNow = toLocalDatetimeValue(new Date());
-    manualStart.value = localNow;
-    manualEnd.value = localNow;
-    manualModal.classList.remove('hidden');
-  }
-
-  function openEditModal(id){
+  // ---- Editing an existing entry: same wheel pickers, always a fixed time (no "Now") ----
+  function openEditForm(id){
     const f = feedsById[id];
-    if(!f) return;
-    editingFeedId = id;
-    manualModalTitle.textContent = 'Edit feed';
-    manualSaveBtn.textContent = 'Save changes';
-    manualDeleteBtn.classList.remove('hidden');
+    if (!f) return;
+    editingId = id;
+    logBtn.textContent = 'Save changes';
+    cancelEditLink.classList.remove('hidden');
+    deleteLink.classList.remove('hidden');
 
-    manualSelectedType = f.type;
-    document.querySelectorAll('#manualTypeGrid .type-btn').forEach(b=>{
-      b.classList.toggle('selected', b.dataset.type === f.type);
-    });
+    setType(f.type, feedAmount(f), feedMinutes(f));
+    timeToggleRow.classList.add('hidden');
+    nowCaption.classList.add('hidden');
+    pastPickerWrap.classList.remove('hidden');
+    buildPastWheelsForTime(feedTime(f));
 
-    manualAmountLabel.textContent = amountLabelFor(f.type);
-    manualAmount.value = f.amountMl != null ? f.amountMl : '';
-
-    manualFussiness = f.fussiness || null;
-    document.querySelectorAll('#manualFussGrid .fuss-btn').forEach(b=>{
-      b.classList.toggle('selected', parseInt(b.dataset.level,10) === f.fussiness);
-    });
-
-    manualNotes.value = f.notes || '';
-    manualStart.value = toLocalDatetimeValue(f.startTime.toDate());
-    manualEnd.value = toLocalDatetimeValue(f.endTime.toDate());
-
-    manualModal.classList.remove('hidden');
+    if (f.fussiness){
+      detailsCard.classList.remove('hidden');
+      detailsToggle.textContent = '− Hide fussiness / notes';
+      document.querySelectorAll('#fussGrid .fuss-btn').forEach(b=>{
+        b.classList.toggle('selected', parseInt(b.dataset.level,10) === f.fussiness);
+      });
+      state.fussiness = f.fussiness;
+    }
+    notesInput.value = f.notes || '';
+    window.scrollTo({ top:0, behavior:'smooth' });
   }
 
-  manualEntryLink.addEventListener('click', openManualModal);
-  manualCancelBtn.addEventListener('click', ()=> manualModal.classList.add('hidden'));
-  manualDeleteBtn.addEventListener('click', async ()=>{
-    if(!editingFeedId) return;
-    if(!confirm('Delete this feed entry?')) return;
+  cancelEditLink.addEventListener('click', closeForm);
+
+  async function handleDelete(id){
+    if (!confirm('Delete this feed entry?')) return;
     try{
-      await deleteDoc(doc(db, 'feeds', editingFeedId));
-      manualModal.classList.add('hidden');
+      await deleteDoc(doc(db, 'feeds', id));
+      if (editingId === id) closeForm();
     }catch(e){
       alert('Could not delete — check your connection.');
       console.error(e);
     }
-  });
+  }
+  deleteLink.addEventListener('click', ()=>{ if (editingId) handleDelete(editingId); });
 
-  document.querySelectorAll('#manualTypeGrid .type-btn').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      document.querySelectorAll('#manualTypeGrid .type-btn').forEach(b=>b.classList.remove('selected'));
-      btn.classList.add('selected');
-      manualSelectedType = btn.dataset.type;
-      manualAmountLabel.textContent = amountLabelFor(manualSelectedType);
-    });
-  });
+  logBtn.addEventListener('click', async ()=>{
+    if (!state.type){ alert('Pick a feed type'); return; }
+    let time;
+    if (!editingId && state.useNow){
+      time = new Date();
+    } else {
+      time = new Date();
+      let h = state.hour % 12;
+      if (state.ampm === 'PM') h += 12;
+      time.setHours(h, state.minute, 0, 0);
+    }
 
-  document.querySelectorAll('#manualFussGrid .fuss-btn').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      document.querySelectorAll('#manualFussGrid .fuss-btn').forEach(b=>b.classList.remove('selected'));
-      btn.classList.add('selected');
-      manualFussiness = parseInt(btn.dataset.level, 10);
-    });
-  });
-
-  manualSaveBtn.addEventListener('click', async ()=>{
-    if(!manualSelectedType){ alert('Pick a feed type'); return; }
-    const start = new Date(manualStart.value);
-    const end = new Date(manualEnd.value);
-    if(isNaN(start) || isNaN(end) || end < start){ alert('Check the start/end times'); return; }
-    const amount = parseInt(manualAmount.value,10) || null;
-    const isEditing = !!editingFeedId;
     const fields = {
-      type: manualSelectedType,
-      startTime: Timestamp.fromDate(start),
-      endTime: Timestamp.fromDate(end),
-      durationSec: Math.max(1, Math.round((end.getTime()-start.getTime())/1000)),
-      amountMl: amount,
-      isEstimated: false,
-      fussiness: manualFussiness,
-      notes: manualNotes.value.trim() || null
+      type: state.type,
+      startTime: Timestamp.fromDate(time),
+      amountMl: isMinutesType(state.type) ? null : (state.amount ?? 0),
+      durationMin: isMinutesType(state.type) ? (state.minutes ?? 0) : null,
+      fussiness: state.fussiness,
+      notes: notesInput.value.trim() || null
     };
-    manualSaveBtn.disabled = true;
-    manualSaveBtn.textContent = isEditing ? 'Saving…' : 'Saving…';
+
+    const wasEditing = !!editingId;
+    logBtn.disabled = true;
+    logBtn.textContent = 'Saving…';
     try{
-      if(isEditing){
-        await updateDoc(doc(db, 'feeds', editingFeedId), fields);
+      if (wasEditing){
+        await updateDoc(doc(db, 'feeds', editingId), fields);
       } else {
         await addDoc(feedsCol, { ...fields, createdAt: Timestamp.now() });
       }
-      manualModal.classList.add('hidden');
-      editingFeedId = null;
+      closeForm();
     } catch(e){
       alert('Could not save — check your connection and try again.');
       console.error(e);
+      logBtn.disabled = false;
+      logBtn.textContent = wasEditing ? 'Save changes' : 'Log feed';
     }
-    manualSaveBtn.disabled = false;
-    manualSaveBtn.textContent = isEditing ? 'Save changes' : 'Save feed';
   });
 
   // ---- Live feed log ----
-  function fmtTime(d){
-    return d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
-  }
+  function fmtTime(d){ return d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); }
   function fmtDayLabel(d){
     const today = new Date();
     const isToday = d.toDateString() === today.toDateString();
     const yest = new Date(today); yest.setDate(today.getDate()-1);
     const isYest = d.toDateString() === yest.toDateString();
-    if(isToday) return 'Today';
-    if(isYest) return 'Yesterday';
+    if (isToday) return 'Today';
+    if (isYest) return 'Yesterday';
     return d.toLocaleDateString([], { month:'short', day:'numeric' });
-  }
-
-  async function handleDelete(id){
-    if(!confirm('Delete this feed entry?')) return;
-    try{
-      await deleteDoc(doc(db, 'feeds', id));
-    }catch(e){
-      alert('Could not delete — check your connection.');
-      console.error(e);
-    }
   }
 
   const q = query(feedsCol, orderBy('startTime', 'desc'), limit(60));
   onSnapshot(q, (snapshot)=>{
     statusText.textContent = 'Synced';
 
-    // ---- Today's summary ----
+    // ---- Today's summary: bottle ml separate from direct BM sessions ----
     const todayKey = new Date().toDateString();
-    let todayTotal = 0, todayAmountCount = 0, todayFeedCount = 0;
+    let bottleMl = 0, bottleCount = 0, directSessions = 0, directMinutes = 0;
     snapshot.forEach(docSnap=>{
       const f = docSnap.data();
-      const start = f.startTime.toDate();
-      if(start.toDateString() !== todayKey) return;
-      todayFeedCount += 1;
-      if(f.amountMl){ todayTotal += f.amountMl; todayAmountCount += 1; }
+      const start = feedTime(f);
+      if (start.toDateString() !== todayKey) return;
+      if (isMinutesType(f.type)){
+        directSessions += 1;
+        directMinutes += feedMinutes(f) || 0;
+      } else {
+        const amt = feedAmount(f);
+        if (amt != null){ bottleMl += amt; bottleCount += 1; }
+      }
     });
-    todayFeedCountEl.textContent = todayFeedCount || '0';
-    todayTotalMlEl.textContent = todayAmountCount ? Math.round(todayTotal) : '–';
-    todayAvgMlEl.textContent = todayAmountCount ? Math.round(todayTotal/todayAmountCount) : '–';
+    todayTotalMlEl.textContent = bottleCount ? bottleMl : '–';
+    todayAvgMlEl.textContent = bottleCount ? Math.round(bottleMl / bottleCount) : '–';
+    todayBottleCountEl.textContent = bottleCount;
+    todayDirectSessionsEl.textContent = directSessions;
+    todayDirectMinutesEl.textContent = directSessions ? directMinutes : '–';
 
-    if(snapshot.empty){
+    if (snapshot.empty){
       logList.innerHTML = '<div class="empty-state">No feeds logged yet</div>';
+      feedsById = {};
       return;
     }
     let html = '';
@@ -966,16 +672,21 @@
     snapshot.forEach(docSnap=>{
       const f = docSnap.data();
       feedsById[docSnap.id] = f;
-      const start = f.startTime.toDate();
+      const start = feedTime(f);
       const dayLabel = fmtDayLabel(start);
-      if(dayLabel !== lastDayLabel){
+      if (dayLabel !== lastDayLabel){
         html += `<div style="font-size:11.5px;color:var(--text-muted);font-weight:600;margin:${lastDayLabel===null?'2px':'14px'} 0 4px 4px;">${dayLabel}</div>`;
         lastDayLabel = dayLabel;
       }
-      const durMin = Math.round(f.durationSec/60);
-      const parts = [`${fmtTime(start)}`, `${durMin}m`];
-      if(f.amountMl) parts.push(f.isEstimated ? `~${f.amountMl}ml` : `${f.amountMl}ml`);
-      if(f.fussiness) parts.push(FUSS_EMOJI[f.fussiness]);
+      const parts = [fmtTime(start)];
+      if (isMinutesType(f.type)){
+        const mins = feedMinutes(f);
+        if (mins != null) parts.push(`${mins}m`);
+      } else {
+        const amt = feedAmount(f);
+        if (amt != null) parts.push(`${amt}ml`);
+      }
+      if (f.fussiness) parts.push(FUSS_EMOJI[f.fussiness]);
       html += `
         <div class="log-item">
           <div class="log-dot ${f.type}">${TYPE_EMOJI[f.type]}</div>
@@ -994,7 +705,7 @@
       btn.addEventListener('click', ()=> handleDelete(btn.dataset.id));
     });
     logList.querySelectorAll('.log-edit').forEach(btn=>{
-      btn.addEventListener('click', ()=> openEditModal(btn.dataset.id));
+      btn.addEventListener('click', ()=> openEditForm(btn.dataset.id));
     });
   }, (err)=>{
     statusText.textContent = 'Offline — check connection';
@@ -1002,7 +713,7 @@
   });
 
   // Register service worker for installability (best-effort; safe to ignore failures)
-  if('serviceWorker' in navigator){
+  if ('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').catch(()=>{});
   }
 
@@ -1023,7 +734,7 @@
       const tab = btn.dataset.tab;
       logView.classList.toggle('hidden', tab !== 'log');
       insightsView.classList.toggle('hidden', tab !== 'insights');
-      if(tab === 'insights') loadInsights();
+      if (tab === 'insights') loadInsights();
     });
   });
 
@@ -1054,9 +765,9 @@
         const f = d.data();
         allFeedsCache.push({
           type: f.type,
-          start: f.startTime.toDate(),
-          durationMin: f.durationSec / 60,
-          amountMl: f.amountMl || null
+          start: feedTime(f),
+          durationMin: feedMinutes(f),
+          amountMl: feedAmount(f)
         });
       });
       insightStatus.textContent = allFeedsCache.length
@@ -1082,38 +793,36 @@
     monday.setHours(0,0,0,0);
     return monday.getTime();
   }
-  function dayKey(d){
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  }
-  function dayLabel(d){
-    return d.toLocaleDateString([], { month:'short', day:'numeric' });
-  }
+  function dayKey(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+  function dayLabel(d){ return d.toLocaleDateString([], { month:'short', day:'numeric' }); }
   function hourLabel(h){
-    if(h === 0) return '12am';
-    if(h === 12) return 'noon';
+    if (h === 0) return '12am';
+    if (h === 12) return 'noon';
     return h < 12 ? `${h}am` : `${h-12}pm`;
   }
 
+  // amount → bottle feeds only, duration → Direct BM only, directSessions → Direct BM count
   function metricValue(feed){
-    if(currentMetric === 'amount') return feed.amountMl; // null for direct BM, excluded from average
-    if(currentMetric === 'duration') return feed.durationMin;
+    if (currentMetric === 'amount') return feed.amountMl;
+    if (currentMetric === 'duration') return feed.durationMin;
+    if (currentMetric === 'directSessions') return feed.type === 'direct' ? 1 : null;
     return 1; // count
   }
+  function isSumMetric(){ return currentMetric === 'count' || currentMetric === 'directSessions'; }
 
   function aggregate(feeds){
-    // buckets: Map key -> {sum, n}
     const buckets = new Map();
     const order = [];
 
     feeds.forEach(f=>{
       const v = metricValue(f);
-      if(v === null || v === undefined) return; // skip missing (e.g. amount on direct BM)
+      if (v === null || v === undefined) return; // skip missing (e.g. amount on Direct BM)
 
       let key, label;
-      if(currentGran === 'hour'){
+      if (currentGran === 'hour'){
         key = f.start.getHours();
         label = hourLabel(key);
-      } else if(currentGran === 'day'){
+      } else if (currentGran === 'day'){
         key = dayKey(f.start);
         label = dayLabel(f.start);
       } else {
@@ -1121,7 +830,7 @@
         label = 'Wk of ' + weekLabel(f.start);
       }
 
-      if(!buckets.has(key)){
+      if (!buckets.has(key)){
         buckets.set(key, { sum:0, n:0, label });
         order.push(key);
       }
@@ -1130,33 +839,28 @@
       b.n += 1;
     });
 
-    if(currentGran === 'hour'){
-      // always show all 24 hours in order, even if empty
+    const sumMetric = isSumMetric();
+
+    if (currentGran === 'hour'){
       const hours = Array.from({length:24}, (_,h)=>h);
       return hours.map(h=>{
         const b = buckets.get(h);
-        return {
-          label: hourLabel(h),
-          value: b ? (currentMetric === 'count' ? b.sum : b.sum / b.n) : 0
-        };
+        return { label: hourLabel(h), value: b ? (sumMetric ? b.sum : b.sum / b.n) : 0 };
       });
     }
 
     order.sort((a,b)=>a-b);
-    // keep most recent 30 buckets so the chart stays readable
     const recentKeys = order.slice(-30);
     return recentKeys.map(k=>{
       const b = buckets.get(k);
-      return {
-        label: b.label,
-        value: currentMetric === 'count' ? b.sum : b.sum / b.n
-      };
+      return { label: b.label, value: sumMetric ? b.sum : b.sum / b.n };
     });
   }
 
   function metricUnit(){
-    if(currentMetric === 'amount') return 'ml';
-    if(currentMetric === 'duration') return 'min';
+    if (currentMetric === 'amount') return 'ml';
+    if (currentMetric === 'duration') return 'min';
+    if (currentMetric === 'directSessions') return 'sessions';
     return 'feeds';
   }
 
@@ -1165,21 +869,25 @@
     const totalAmount = withAmount.reduce((s,f)=>s+f.amountMl, 0);
     const days = new Set(feeds.map(f=>dayKey(f.start))).size || 1;
     const avgPerDay = Math.round(totalAmount / days);
-    const avgDuration = feeds.length ? Math.round(feeds.reduce((s,f)=>s+f.durationMin,0)/feeds.length) : 0;
+
+    const directFeeds = feeds.filter(f=>f.type === 'direct');
+    const avgDuration = directFeeds.length
+      ? Math.round(directFeeds.reduce((s,f)=>s+(f.durationMin||0),0)/directFeeds.length)
+      : 0;
     const avgFeedsPerDay = (feeds.length / days).toFixed(1);
 
     insightSummary.innerHTML = `
-      <div class="insight-stat"><div class="num">${avgPerDay}</div><div class="lbl">avg ml / day</div></div>
+      <div class="insight-stat"><div class="num">${avgPerDay}</div><div class="lbl">avg bottle ml / day</div></div>
       <div class="insight-stat"><div class="num">${avgFeedsPerDay}</div><div class="lbl">feeds / day</div></div>
-      <div class="insight-stat"><div class="num">${avgDuration}m</div><div class="lbl">avg duration</div></div>
+      <div class="insight-stat"><div class="num">${avgDuration}m</div><div class="lbl">avg breastfeed session</div></div>
     `;
   }
 
   function renderInsights(){
-    if(!allFeedsCache) return;
-    if(allFeedsCache.length === 0){
+    if (!allFeedsCache) return;
+    if (allFeedsCache.length === 0){
       insightSummary.innerHTML = '';
-      if(chartInstance){ chartInstance.destroy(); chartInstance = null; }
+      if (chartInstance){ chartInstance.destroy(); chartInstance = null; }
       return;
     }
     renderSummary(allFeedsCache);
@@ -1188,7 +896,7 @@
     const labels = points.map(p=>p.label);
     const data = points.map(p=> Math.round(p.value * 10) / 10);
 
-    if(chartInstance) chartInstance.destroy();
+    if (chartInstance) chartInstance.destroy();
     chartInstance = new Chart(ctx, {
       type: 'bar',
       data: {
@@ -1196,7 +904,7 @@
         datasets: [{
           label: metricUnit(),
           data,
-          backgroundColor: 'rgba(217,167,92,0.75)',
+          backgroundColor: 'rgba(232,135,26,0.75)',
           borderRadius: 4,
           maxBarThickness: 28
         }]
@@ -1206,8 +914,8 @@
         maintainAspectRatio: false,
         plugins: { legend: { display:false } },
         scales: {
-          x: { ticks:{ color:'#8D95AC', font:{ size:10.5 }, maxRotation:0, autoSkip:true }, grid:{ display:false } },
-          y: { ticks:{ color:'#8D95AC', font:{ size:10.5 } }, grid:{ color:'rgba(255,255,255,0.06)' } }
+          x: { ticks:{ color:'#8A7362', font:{ size:10.5 }, maxRotation:0, autoSkip:true }, grid:{ display:false } },
+          y: { ticks:{ color:'#8A7362', font:{ size:10.5 } }, grid:{ color:'rgba(58,46,40,0.08)' } }
         }
       }
     });

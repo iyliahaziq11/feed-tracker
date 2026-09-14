@@ -4,8 +4,8 @@
   "description": "Quick baby feed logging for two caregivers",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#1E2330",
-  "theme_color": "#1E2330",
+  "background_color": "#FFF8EF",
+  "theme_color": "#FFF8EF",
   "orientation": "portrait",
   "icons": [
     {
